@@ -122,6 +122,66 @@ const sections = [
         "navTitle": "Вся цепочка целиком"
       },
       {
+        "question": "Что такое Deployment?",
+        "answer": "Deployment управляет ReplicaSet и обеспечивает заданное количество Pod’ов для stateless-приложения.\n\nОсновные задачи:\n• создание и обновление ReplicaSet;\n• поддержание нужного количества Pod’ов;\n• rolling update;\n• rollback предыдущей версии.\n\nСвязь:\nDeployment\n   ↓\nReplicaSet\n   ↓\nPod’ы",
+        "navTitle": "Deployment"
+      },
+      {
+        "question": "Что такое ReplicaSet?",
+        "answer": "ReplicaSet поддерживает заданное количество одинаковых Pod’ов.\n\nЕсли один Pod удалился или упал, ReplicaSet создаёт новый, чтобы вернуть фактическое количество Pod’ов к desired replicas.\n\nОбычно ReplicaSet создаётся и управляется Deployment.",
+        "navTitle": "ReplicaSet"
+      },
+      {
+        "question": "Что такое StatefulSet?",
+        "answer": "StatefulSet используется для приложений, которым нужна стабильная идентичность Pod’ов и состояние.\n\nPod’ы StatefulSet имеют стабильные имена и могут иметь собственные PersistentVolume через volumeClaimTemplates.\n\nПример имён:\napp-0\napp-1\napp-2",
+        "navTitle": "StatefulSet"
+      },
+      {
+        "question": "Что такое DaemonSet?",
+        "answer": "DaemonSet обеспечивает запуск Pod’а на каждой подходящей Node.\n\nПри добавлении новой Node DaemonSet создаёт на ней Pod автоматически.\n\nТипичные применения:\n• node-level monitoring;\n• log collectors;\n• сетевые агенты.",
+        "navTitle": "DaemonSet"
+      },
+      {
+        "question": "Что такое taints и tolerations?",
+        "answer": "Taint задаётся на Node и запрещает размещение Pod’ов, если у них нет соответствующей toleration.\n\nNode:\ntaint\n   ↓\nPod\n   ↓\ntoleration\n\nTaint действует как ограничение на Node, а toleration разрешает конкретному Pod находиться на такой Node. Toleration сама по себе не заставляет Pod выбрать эту Node.",
+        "navTitle": "Taints и tolerations"
+      },
+      {
+        "question": "Что такое affinity и anti-affinity?",
+        "answer": "Affinity задаёт предпочтения или требования к размещению Pod’а относительно Node или других Pod’ов.\n\nAnti-affinity задаёт предпочтение или требование не размещать Pod рядом с определёнными Pod’ами.\n\nПримеры:\n• affinity: запускать Pod на Node с нужным label;\n• pod affinity: размещать Pod рядом с определённым приложением;\n• pod anti-affinity: распределять реплики приложения по разным Node.",
+        "navTitle": "Affinity и anti-affinity"
+      },
+      {
+        "question": "Как устроен Ingress?",
+        "answer": "Ingress описывает правила входящего HTTP/HTTPS-трафика в кластер.\n\nУпрощённо:\nClient\n   ↓\nIngress Controller\n   ↓\nService\n   ↓\nPod\n\nIngress сам по себе не является прокси-сервером. Фактическую обработку трафика выполняет Ingress Controller, например NGINX Ingress Controller.",
+        "navTitle": "Ingress"
+      },
+      {
+        "question": "Как диагностировать Pod в статусе Pending?",
+        "answer": "Сначала:\nkubectl get pod <pod>\nkubectl describe pod <pod>\n\nВ `describe` нужно смотреть Events.\n\nТипичные причины:\n• Pod не удалось запланировать на Node;\n• недостаточно ресурсов по requests;\n• taints без подходящей toleration;\n• affinity / nodeSelector не позволяют выбрать Node;\n• проблемы с PVC, если Pod ожидает volume.\n\nСледующий шаг зависит от причины, указанной в Events.",
+        "navTitle": "Диагностика Pending"
+      },
+      {
+        "question": "Как диагностировать CrashLoopBackOff?",
+        "answer": "Сначала:\nkubectl get pod <pod>\nkubectl describe pod <pod>\nkubectl logs <pod> --previous\n\n`CrashLoopBackOff` означает, что контейнер завершается, Kubernetes пытается его перезапустить и увеличивает задержку между попытками.\n\nНужно проверить:\n• логи предыдущего запуска;\n• Exit Code;\n• Events;\n• liveness/startup probes;\n• command/args;\n• OOMKilled и лимит памяти.",
+        "navTitle": "Диагностика CrashLoopBackOff"
+      },
+      {
+        "question": "Как диагностировать ImagePullBackOff?",
+        "answer": "Сначала:\nkubectl describe pod <pod>\n\nОсновная информация обычно находится в Events.\n\nНужно проверить:\n• правильность имени и тега image;\n• доступность registry;\n• imagePullSecrets для приватного registry;\n• права доступа к image;\n• сетевое соединение Node с registry.\n\n`ImagePullBackOff` означает, что Kubernetes не смог скачать image и будет повторять попытки с увеличивающейся задержкой.",
+        "navTitle": "Диагностика ImagePullBackOff"
+      },
+      {
+        "question": "Как диагностировать другие проблемные статусы Pod?",
+        "answer": "Базовый порядок диагностики:\nkubectl get pod <pod> -o wide\nkubectl describe pod <pod>\nkubectl logs <pod>\nkubectl logs <pod> --previous\n\nСмотреть нужно прежде всего:\n• STATUS;\n• Conditions;\n• Events;\n• состояние контейнеров;\n• restart count;\n• Exit Code;\n• probes;\n• requests/limits.\n\nЧастые состояния и ошибки: ErrImagePull, CreateContainerConfigError, RunContainerError, OOMKilled, ContainerCreating. Причина обычно видна в Events, state контейнера и логах.",
+        "navTitle": "Диагностика статусов Pod"
+      },
+      {
+        "question": "В чём отличие PV от PVC?",
+        "answer": "PV (PersistentVolume) — ресурс Kubernetes, представляющий доступное постоянное хранилище.\n\nPVC (PersistentVolumeClaim) — запрос приложения на определённый объём и параметры хранилища.\n\nУпрощённо:\nPod\n ↓\nPVC\n ↓\nPV\n ↓\nStorage\n\nPVC запрашивает storage, а PV предоставляет его. PV может быть создан заранее или динамически создан через StorageClass.",
+        "navTitle": "PV vs PVC"
+      },
+      {
         "question": "Что особенно важно знать для мок-собеса",
         "answer": "Pod lifecycle\n• Pending\n• Running\n• Succeeded\n• Failed\n• Unknown\nScheduler\n• requests\n• limits\n• affinity\n• anti-affinity\n• taints\n• tolerations\n• nodeSelector\n• topology spread\nResources\nЗнать:\nrequests\nlimits\nQoS classes\ncgroups\nCPU throttling\nmemory OOM\nОсобенно:\nGuaranteed\nBurstable\nBestEffort\nRuntime\nЗнать цепочку:\nkubelet\n→ CRI\n→ containerd\n→ shim\n→ runc\n→ Linux kernel\nNetwork\nPod IP\nCNI\nService\nClusterIP\nEndpointSlice\nkube-proxy\niptables/IPVS/eBPF\nIngress\nProbes\nОтличать:\nstartup\nreadiness\nliveness",
         "navTitle": "Что особенно важно знать для мок-собеса"
