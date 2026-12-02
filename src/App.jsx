@@ -18,22 +18,22 @@ const sections = [
       },
       {
         "question": "etcd",
-        "answer": "Вот здесь очень важный момент.\netcd хранит желаемое состояние Kubernetes.\nНапример:\nPod nginx должен существовать\nimage = nginx:1.27\nreplicas = ...\nresources = ...\nНо etcd не запускает контейнер.\nОн просто хранит состояние.\nПолучается:\nkubectl\n   ↓\nkube-apiserver\n   ↓\nauthentication / authorization / admission\n   ↓\netcd\nPod уже существует как объект Kubernetes, но контейнер ещё не запущен.",
+        "answer": "etcd хранит желаемое состояние Kubernetes.\nНапример:\nPod nginx должен существовать\nimage = nginx:1.27\nreplicas = ...\nresources = ...\nНо etcd не запускает контейнер.\nОн просто хранит состояние.\nПолучается:\nkubectl\n   ↓\nkube-apiserver\n   ↓\nauthentication / authorization / admission\n   ↓\netcd\nPod уже существует как объект Kubernetes, но контейнер ещё не запущен.",
         "navTitle": "etcd"
       },
       {
         "question": "Scheduler",
-        "answer": "Теперь появляется:\nkube-scheduler\nScheduler смотрит на Pod, у которого ещё нет:\nspec.nodeName\nТо есть Pod ещё не назначен на конкретную Node.\nScheduler выбирает:\nPod → Node\nНапример:\nPod nginx\n    ↓\nnode-1",
+        "answer": "Появляется:\nkube-scheduler\nScheduler смотрит на Pod, у которого ещё нет:\nspec.nodeName\nТо есть Pod ещё не назначен на конкретную Node.\nScheduler выбирает:\nPod → Node\nНапример:\nPod nginx\n    ↓\nnode-1",
         "navTitle": "Scheduler"
       },
       {
         "question": "Как Scheduler выбирает Node",
-        "answer": "Вот тут тебя могут начать душить вопросами.\nОсновные вещи:\nRequests\nНапример:\nresources:\n  requests:\n    cpu: 500m\n    memory: 512Mi\nScheduler смотрит именно на requests при планировании.\nЕсли Node:\nCPU allocatable = 4 CPU\nа уже занято requests:\n3.7 CPU\nто Pod с:\n500m\nтуда нормально не запланируется.",
+        "answer": "Основные вещи:\nRequests\nНапример:\nresources:\n  requests:\n    cpu: 500m\n    memory: 512Mi\nScheduler смотрит именно на requests при планировании.\nЕсли Node:\nCPU allocatable = 4 CPU\nа уже занято requests:\n3.7 CPU\nто Pod с:\n500m\nтуда нормально не запланируется.",
         "navTitle": "Как Scheduler выбирает Node"
       },
       {
         "question": "Requests ≠ реальное потребление",
-        "answer": "Это очень важно.\nДопустим:\nrequests:\n  cpu: 500m\n\nlimits:\n  cpu: 1\nScheduler говорит:\nМне нужно зарезервировать под этот Pod 0.5 CPU.\nНо приложение реально может потреблять:\n100m\nили:\n800m\nили упереться в:\n1 CPU\nRequests используются прежде всего для планирования и QoS, а limits задают ограничения.",
+        "answer": "Допустим:\nrequests:\n  cpu: 500m\n\nlimits:\n  cpu: 1\nScheduler говорит:\nМне нужно зарезервировать под этот Pod 0.5 CPU.\nНо приложение реально может потреблять:\n100m\nили:\n800m\nили упереться в:\n1 CPU\nRequests используются прежде всего для планирования и QoS, а limits задают ограничения.",
         "navTitle": "Requests ≠ реальное потребление"
       },
       {
@@ -58,7 +58,7 @@ const sections = [
       },
       {
         "question": "containerd",
-        "answer": "Теперь работает container runtime.\nContainerd отвечает за:\n• image management;\n• создание контейнеров;\n• запуск контейнеров;\n• lifecycle.\nНо здесь есть интересный момент.\nContainerd сам обычно использует:\ncontainerd\n    ↓\ncontainerd-shim\n    ↓\nrunc",
+        "answer": "Работает container runtime.\nContainerd отвечает за:\n• image management;\n• создание контейнеров;\n• запуск контейнеров;\n• lifecycle.\nНо здесь есть интересный момент.\nContainerd сам обычно использует:\ncontainerd\n    ↓\ncontainerd-shim\n    ↓\nrunc",
         "navTitle": "containerd"
       },
       {
@@ -73,7 +73,7 @@ const sections = [
       },
       {
         "question": "Создание Pod sandbox",
-        "answer": "Вот тут тоже могут спросить.\nPod — это не просто один контейнер.\nKubernetes создаёт специальный pause container / Pod sandbox.\nУпрощённо:\nPod\n├── pause\n├── nginx\n└── sidecar\nPause-контейнер держит сетевой namespace Pod.\nПоэтому контейнеры внутри одного Pod могут использовать:\nlocalhost\nмежду собой.\nНапример:\nnginx:80\nsidecar → localhost:80",
+        "answer": "Pod — это не просто один контейнер.\nKubernetes создаёт специальный pause container / Pod sandbox.\nУпрощённо:\nPod\n├── pause\n├── nginx\n└── sidecar\nPause-контейнер держит сетевой namespace Pod.\nПоэтому контейнеры внутри одного Pod могут использовать:\nlocalhost\nмежду собой.\nНапример:\nnginx:80\nsidecar → localhost:80",
         "navTitle": "Создание Pod sandbox"
       },
       {
@@ -83,7 +83,7 @@ const sections = [
       },
       {
         "question": "Потом запускается application container",
-        "answer": "Теперь:\nrunc\n   ↓\nnginx process\nи Pod становится примерно:\nPod\n│\n├── pause\n│\n└── nginx\n      └── nginx process\nKubelet получает статус и через API Server обновляет:\nstatus:\n  phase: Running",
+        "answer": "Далее:\nrunc\n   ↓\nnginx process\nи Pod становится примерно:\nPod\n│\n├── pause\n│\n└── nginx\n      └── nginx process\nKubelet получает статус и через API Server обновляет:\nstatus:\n  phase: Running",
         "navTitle": "Потом запускается application container"
       },
       {
@@ -118,13 +118,13 @@ const sections = [
       },
       {
         "question": "Вся цепочка целиком",
-        "answer": "Вот это надо уметь рассказать без подсказки:\nkubectl apply -f pod.yaml\n        │\n▼\n   kube-apiserver\n        │\n        ├── Authentication\n        ├── Authorization\n        ├── Admission\n        └── Validation\n        │\n        ▼\n      etcd\n        │\n        ▼\n kube-scheduler\n        │\n        │ выбирает Node\n        ▼\n     node-1\n        │\n      kubelet\n        │\n        ▼\n       CRI\n        │\n        ▼\n   containerd\n        │\n        ├── pull image\n        │\n        ├── Pod sandbox\n        │\n        ▼\n       CNI\n        │\n        ├── network namespace\n        ├── IP\n        └── routing\n        │\n        ▼\ncontainerd-shim\n        │\n        ▼\n       runc\n        │\n        ├── namespaces\n        ├── cgroups\n        ├── rootfs\n        └── process\n        │\n        ▼\n   application\n        │\n        ├── startupProbe\n        │\n        ├── readinessProbe\n        │       │\n        │       ▼\n        │   EndpointSlice\n        │       │\n        │       ▼\n        │     Service\n        │\n        └── livenessProbe\n                │\n                ▼\n          restart container",
+        "answer": "Полная цепочка:\nkubectl apply -f pod.yaml\n        │\n▼\n   kube-apiserver\n        │\n        ├── Authentication\n        ├── Authorization\n        ├── Admission\n        └── Validation\n        │\n        ▼\n      etcd\n        │\n        ▼\n kube-scheduler\n        │\n        │ выбирает Node\n        ▼\n     node-1\n        │\n      kubelet\n        │\n        ▼\n       CRI\n        │\n        ▼\n   containerd\n        │\n        ├── pull image\n        │\n        ├── Pod sandbox\n        │\n        ▼\n       CNI\n        │\n        ├── network namespace\n        ├── IP\n        └── routing\n        │\n        ▼\ncontainerd-shim\n        │\n        ▼\n       runc\n        │\n        ├── namespaces\n        ├── cgroups\n        ├── rootfs\n        └── process\n        │\n        ▼\n   application\n        │\n        ├── startupProbe\n        │\n        ├── readinessProbe\n        │       │\n        │       ▼\n        │   EndpointSlice\n        │       │\n        │       ▼\n        │     Service\n        │\n        └── livenessProbe\n                │\n                ▼\n          restart container",
         "navTitle": "Вся цепочка целиком"
       },
       {
-        "question": "Что тебе особенно важно знать для мок-собеса",
-        "answer": "Kubernetes\nТебя могут спросить:\nPod lifecycle\n• Pending\n• Running\n• Succeeded\n• Failed\n• Unknown\nScheduler\n• requests\n• limits\n• affinity\n• anti-affinity\n• taints\n• tolerations\n• nodeSelector\n• topology spread\nResources\nЗнать:\nrequests\nlimits\nQoS classes\ncgroups\nCPU throttling\nmemory OOM\nОсобенно:\nGuaranteed\nBurstable\nBestEffort\nRuntime\nЗнать цепочку:\nkubelet\n→ CRI\n→ containerd\n→ shim\n→ runc\n→ Linux kernel\nNetwork\nPod IP\nCNI\nService\nClusterIP\nEndpointSlice\nkube-proxy\niptables/IPVS/eBPF\nIngress\nProbes\nОтличать:\nstartup\nreadiness\nliveness",
-        "navTitle": "Что тебе особенно важно знать для мок-собеса"
+        "question": "Что особенно важно знать для мок-собеса",
+        "answer": "Pod lifecycle\n• Pending\n• Running\n• Succeeded\n• Failed\n• Unknown\nScheduler\n• requests\n• limits\n• affinity\n• anti-affinity\n• taints\n• tolerations\n• nodeSelector\n• topology spread\nResources\nЗнать:\nrequests\nlimits\nQoS classes\ncgroups\nCPU throttling\nmemory OOM\nОсобенно:\nGuaranteed\nBurstable\nBestEffort\nRuntime\nЗнать цепочку:\nkubelet\n→ CRI\n→ containerd\n→ shim\n→ runc\n→ Linux kernel\nNetwork\nPod IP\nCNI\nService\nClusterIP\nEndpointSlice\nkube-proxy\niptables/IPVS/eBPF\nIngress\nProbes\nОтличать:\nstartup\nreadiness\nliveness",
+        "navTitle": "Что особенно важно знать для мок-собеса"
       }
     ]
   },
@@ -134,12 +134,12 @@ const sections = [
     "cards": [
       {
         "question": "Terraform: вторая часть собеса",
-        "answer": "Тут тебе сказали очень конкретно:\nбез привязки к провайдерам, структура организации, imports, loops, state.\nЗначит, надо готовить Terraform Core, а не заучивать AWS resource’ы.\nСтруктура\nНужно понимать:\nmain.tf\nvariables.tf\noutputs.tf\nlocals.tf\nproviders.tf\nversions.tf\nterraform.tfvars\nИ главное:\nroot module\n    ↓\nchild module\nНапример:\ninfrastructure/\n├── environments/\n│   ├── dev/\n│   └── prod/\n│\n└── modules/\n    ├── network/\n    ├── compute/\n    └── database/",
+        "answer": "Вторая часть собеседования по Terraform: без привязки к провайдерам, структура организации, imports, loops, state. Основной фокус — Terraform Core, а не AWS resource’ы.\nСтруктура\nНужно понимать:\nmain.tf\nvariables.tf\noutputs.tf\nlocals.tf\nproviders.tf\nversions.tf\nterraform.tfvars\nИ главное:\nroot module\n    ↓\nchild module\nНапример:\ninfrastructure/\n├── environments/\n│   ├── dev/\n│   └── prod/\n│\n└── modules/\n    ├── network/\n    ├── compute/\n    └── database/",
         "navTitle": "Terraform: вторая часть собеса"
       },
       {
         "question": "Terraform modules",
-        "answer": "Нужно уметь объяснить:\nmodule “network” {\n  source = “../../modules/network”\n\n  cidr = var.cidr\n}\nЧто происходит:\nroot module\n     ↓\nchild module\n     ↓\nvariables\n     ↓\nresources\n     ↓\noutputs\n     ↓\nroot module",
+        "answer": "\nmodule “network” {\n  source = “../../modules/network”\n\n  cidr = var.cidr\n}\nЧто происходит:\nroot module\n     ↓\nchild module\n     ↓\nvariables\n     ↓\nresources\n     ↓\noutputs\n     ↓\nroot module",
         "navTitle": "Terraform modules"
       },
       {
@@ -159,22 +159,22 @@ const sections = [
       },
       {
         "question": "Terraform state",
-        "answer": "Вот это обязательно.\nTerraform имеет:\nconfiguration\n      ↓\nstate\n      ↓\nreal infrastructure\nState нужен Terraform, чтобы понимать:\nкакой объект конфигурации соответствует какому реальному объекту.\n\n\nterraform plan\nСравнивает:\nconfiguration\n      +\nstate\n      +\nrefresh/current remote state\n      ↓\ndesired changes\n\n\nterraform apply\nСоздаёт изменения, которые были рассчитаны Terraform.\nПосле применения:\nstate\nобновляется.",
+        "answer": "Terraform имеет:\nconfiguration\n      ↓\nstate\n      ↓\nreal infrastructure\nState нужен Terraform, чтобы понимать:\nкакой объект конфигурации соответствует какому реальному объекту.\n\n\nterraform plan\nСравнивает:\nconfiguration\n      +\nstate\n      +\nrefresh/current remote state\n      ↓\ndesired changes\n\n\nterraform apply\nСоздаёт изменения, которые были рассчитаны Terraform.\nПосле применения:\nstate\nобновляется.",
         "navTitle": "Terraform state"
       },
       {
         "question": "Import",
-        "answer": "Допустим, ресурс уже существует:\nreal infrastructure\nно Terraform его не знает.\nТы можешь сделать:\nterraform import ...\nСмысл:\nexisting resource\n       ↓\nTerraform state\nНо import не создаёт Terraform configuration автоматически в классическом понимании процесса.\nПосле импорта тебе всё равно нужна соответствующая декларация ресурса в .tf.\nВ современных версиях Terraform также существуют декларативные import blocks, и это тоже могут спросить.",
+        "answer": "Допустим, ресурс уже существует:\nreal infrastructure\nно Terraform его не знает.\nМожно выполнить:\nterraform import ...\nСмысл:\nexisting resource\n       ↓\nTerraform state\nНо import не создаёт Terraform configuration автоматически в классическом понимании процесса.\nПосле импорта всё равно нужна соответствующая декларация ресурса в `.tf`.\nВ современных версиях Terraform также существуют декларативные `import` blocks.",
         "navTitle": "Import"
       },
       {
         "question": "State commands",
-        "answer": "Нужно знать хотя бы:\nterraform state list\nterraform state show\nterraform state mv\nterraform state rm\nИ понимать, что они делают.\nОсобенно:\nterraform state rm\nне удаляет реальный ресурс.\nОн убирает объект из Terraform state.\nПосле этого Terraform может решить:\nА где мой ресурс? Я его больше не отслеживаю.",
+        "answer": "\nterraform state list\nterraform state show\nterraform state mv\nterraform state rm\nИ понимать, что они делают.\nОсобенно:\nterraform state rm\nне удаляет реальный ресурс.\nОн убирает объект из Terraform state.\nПосле этого Terraform может решить:\nА где мой ресурс? Я его больше не отслеживаю.",
         "navTitle": "State commands"
       },
       {
         "question": "Remote State",
-        "answer": "В нормальной командной работе state обычно хранится не:\nterraform.tfstate\nна ноутбуке одного несчастного DevOps.\nА используется:\nremote backend\nЗачем:\n• общий state;\n• locking;\n• совместная работа;\n• сохранность;\n• централизованное хранение.",
+        "answer": "В командной работе state обычно хранится удалённо, а не в локальном `terraform.tfstate` на рабочей машине.\nА используется:\nremote backend\nЗачем:\n• общий state;\n• locking;\n• совместная работа;\n• сохранность;\n• централизованное хранение.",
         "navTitle": "Remote State"
       }
     ]
