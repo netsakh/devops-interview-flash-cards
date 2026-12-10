@@ -4,166 +4,166 @@ import "./App.css";
 const sections = [
   {
     id: "section-1", name: "Pod", cards: [
-        { question: "Что такое Pod?", answer: "Pod — минимальная запускаемая единица Kubernetes. Он содержит один или несколько контейнеров, которые совместно используют сетевое пространство и могут использовать общие тома.", navTitle: "Что такое Pod?" },
-        { question: "Может ли Pod содержать несколько контейнеров?", answer: "Да. Например, основной контейнер приложения и sidecar-контейнер для сбора логов.", navTitle: "Может ли Pod содержать несколько контейнеров?" },
-        { question: "У каждого Pod свой IP-адрес?", answer: "Да. Каждый Pod получает собственный IP-адрес внутри кластера.", navTitle: "У каждого Pod свой IP-адрес?" },
-        { question: "Что происходит, если Pod падает?", answer: "Сам по себе Pod автоматически не восстанавливается. Если он управляется Deployment, ReplicaSet или другим контроллером, контроллер создаст новый Pod.", navTitle: "Что происходит, если Pod падает?" },
-        { question: "Можно ли подключиться к Pod напрямую?", answer: "Да, через его IP или командой kubectl port-forward. Но IP Pod может измениться после пересоздания.", navTitle: "Можно ли подключиться к Pod напрямую?" },
-        { question: "Чем отличается Pod от Container?", answer: "Container — запущенный экземпляр приложения. Pod — Kubernetes-объект, внутри которого запускаются контейнеры.", navTitle: "Чем отличается Pod от Container?" },
-        { question: "Что такое Init Container?", answer: "Это контейнер, который выполняется до запуска основных контейнеров Pod. Например, он может проверить доступность базы данных или подготовить файлы.", navTitle: "Что такое Init Container?" },
-        { question: "Что такое Sidecar Container?", answer: "Дополнительный контейнер внутри Pod, который выполняет вспомогательную функцию: сбор логов, проксирование трафика или мониторинг.", navTitle: "Что такое Sidecar Container?" }
+        { question: "Что такое Pod?", answer: "Pod — это место, в котором Kubernetes запускает контейнеры приложения. Обычно внутри один контейнер, но их может быть несколько.", navTitle: "Что такое Pod?" },
+        { question: "Может ли Pod содержать несколько контейнеров?", answer: "Да. Например, один контейнер запускает сайт, а второй рядом собирает его логи. Они работают в одном Pod и могут обращаться друг к другу через localhost.", navTitle: "Может ли Pod содержать несколько контейнеров?" },
+        { question: "У каждого Pod свой IP-адрес?", answer: "Да. Kubernetes выдаёт каждому Pod свой внутренний IP-адрес. По нему другие приложения внутри кластера могут обращаться к этому Pod.", navTitle: "У каждого Pod свой IP-адрес?" },
+        { question: "Что происходит, если Pod падает?", answer: "Если Pod создан вручную, Kubernetes сам не обязан создавать ему замену. Если Pod принадлежит Deployment или другому контроллеру, контроллер создаст новый Pod.", navTitle: "Что происходит, если Pod падает?" },
+        { question: "Можно ли подключиться к Pod напрямую?", answer: "Да. Можно обратиться к IP Pod изнутри кластера или временно пробросить порт командой kubectl port-forward. Но после пересоздания Pod его IP может измениться.", navTitle: "Можно ли подключиться к Pod напрямую?" },
+        { question: "Чем отличается Pod от Container?", answer: "Container — это сам запущенный процесс приложения в изолированной среде. Pod — оболочка Kubernetes, в которой запускается один или несколько контейнеров.", navTitle: "Чем отличается Pod от Container?" },
+        { question: "Что такое Init Container?", answer: "Init Container — контейнер, который запускается первым. Основные контейнеры стартуют только после того, как все Init Containers успешно завершились. Например, он может подготовить файлы или дождаться нужной проверки.", navTitle: "Что такое Init Container?" },
+        { question: "Что такое Sidecar Container?", answer: "Sidecar — дополнительный контейнер в том же Pod, который помогает основному приложению. Например, приложение обрабатывает запросы, а sidecar отправляет его логи в систему сбора логов.", navTitle: "Что такое Sidecar Container?" }
     ]
   },
   {
     id: "section-2", name: "Deployment", cards: [
-        { question: "Что такое Deployment?", answer: "Deployment — объект Kubernetes, который управляет ReplicaSet и обеспечивает нужное количество реплик Pod. Также поддерживает обновление и откат версий приложения.", navTitle: "Что такое Deployment?" },
-        { question: "Для чего нужен Deployment?", answer: "Для управления stateless-приложениями, например Nginx, API-сервисами и frontend-приложениями.", navTitle: "Для чего нужен Deployment?" },
-        { question: "Что такое Replicas?", answer: "Количество экземпляров Pod, которые Kubernetes должен поддерживать.", navTitle: "Что такое Replicas?" },
-        { question: "Что произойдёт, если указать replicas: 3?", answer: "Kubernetes создаст три Pod. Если один из них удалится или выйдет из строя, контроллер постарается создать новый.", navTitle: "Что произойдёт, если указать replicas: 3?" },
-        { question: "Что такое Rolling Update?", answer: "Постепенное обновление приложения без одновременного удаления всех старых Pod. Новые Pod запускаются постепенно, а старые удаляются.", navTitle: "Что такое Rolling Update?" },
-        { question: "Что такое Rollback?", answer: "Возврат Deployment к предыдущей версии приложения.\n\nКоманда:\nkubectl rollout undo deployment nginx", navTitle: "Что такое Rollback?" },
-        { question: "Как посмотреть историю обновлений Deployment?", answer: "kubectl rollout history deployment nginx", navTitle: "Как посмотреть историю обновлений Deployment?" },
-        { question: "Чем Deployment отличается от Pod?", answer: "Pod запускает контейнеры, а Deployment управляет жизненным циклом Pod через ReplicaSet.", navTitle: "Чем Deployment отличается от Pod?" },
-        { question: "Чем Deployment отличается от ReplicaSet?", answer: "Deployment управляет обновлениями, историей версий и ReplicaSet. ReplicaSet непосредственно поддерживает необходимое количество Pod.", navTitle: "Чем Deployment отличается от ReplicaSet?" }
+        { question: "Что такое Deployment?", answer: "Deployment — объект, который следит за количеством Pod приложения и управляет их обновлением. Если Pod удалится, Deployment через ReplicaSet обеспечит создание замены.", navTitle: "Что такое Deployment?" },
+        { question: "Для чего нужен Deployment?", answer: "Deployment нужен, чтобы запускать и обновлять обычные приложения: сайты, API и другие сервисы, которым не требуется отдельная постоянная идентичность каждого Pod.", navTitle: "Для чего нужен Deployment?" },
+        { question: "Что такое Replicas?", answer: "Replicas — это сколько одинаковых Pod должно работать одновременно. Например, replicas: 3 означает, что Kubernetes должен поддерживать три Pod.", navTitle: "Что такое Replicas?" },
+        { question: "Что произойдёт, если указать replicas: 3?", answer: "Deployment попросит Kubernetes запустить три Pod с указанными настройками. Если один Pod исчезнет, система создаст новый, чтобы снова было три.", navTitle: "Что произойдёт, если указать replicas: 3?" },
+        { question: "Что такое Rolling Update?", answer: "Rolling Update — это обновление приложения частями. Kubernetes запускает новые Pod с новой версией и постепенно убирает Pod со старой версией.", navTitle: "Что такое Rolling Update?" },
+        { question: "Что такое Rollback?", answer: "Rollback — это возврат Deployment к предыдущей версии приложения, если после обновления возникли проблемы.", navTitle: "Что такое Rollback?" },
+        { question: "Как посмотреть историю обновлений Deployment?", answer: "Команда: kubectl rollout history deployment nginx", navTitle: "Как посмотреть историю обновлений Deployment?" },
+        { question: "Чем Deployment отличается от Pod?", answer: "Pod запускает контейнеры. Deployment следит за Pod: задаёт их количество, заменяет пропавшие и управляет обновлением приложения.", navTitle: "Чем Deployment отличается от Pod?" },
+        { question: "Чем Deployment отличается от ReplicaSet?", answer: "Deployment управляет обновлениями и создаёт ReplicaSet. ReplicaSet отвечает за то, чтобы нужное количество Pod существовало.", navTitle: "Чем Deployment отличается от ReplicaSet?" }
     ]
   },
   {
     id: "section-3", name: "ReplicaSet", cards: [
-        { question: "Что такое ReplicaSet?", answer: "ReplicaSet — объект Kubernetes, который гарантирует поддержание определённого количества Pod согласно заданной конфигурации.", navTitle: "Что такое ReplicaSet?" },
-        { question: "Для чего нужен ReplicaSet?", answer: "Для обеспечения необходимого количества работающих Pod.", navTitle: "Для чего нужен ReplicaSet?" },
-        { question: "Может ли ReplicaSet создать новый Pod, если старый удалили?", answer: "Да. Он обнаруживает недостаточное количество Pod и создаёт новые.", navTitle: "Может ли ReplicaSet создать новый Pod, если старый удалили?" },
-        { question: "Используется ли ReplicaSet отдельно?", answer: "Может использоваться отдельно, но обычно им управляет Deployment.", navTitle: "Используется ли ReplicaSet отдельно?" },
-        { question: "В чём разница между ReplicaSet и ReplicationController?", answer: "ReplicaSet поддерживает более гибкие механизмы выбора Pod через Label Selector, включая matchExpressions. ReplicationController — более старый механизм.", navTitle: "В чём разница между ReplicaSet и ReplicationController?" }
+        { question: "Что такое ReplicaSet?", answer: "ReplicaSet следит, чтобы работало заданное количество Pod. Если Pod удалили, ReplicaSet создаёт другой.", navTitle: "Что такое ReplicaSet?" },
+        { question: "Для чего нужен ReplicaSet?", answer: "Он нужен, чтобы приложение не осталось без нужного количества копий. Например, если должно работать три Pod, ReplicaSet старается поддерживать именно три.", navTitle: "Для чего нужен ReplicaSet?" },
+        { question: "Может ли ReplicaSet создать новый Pod, если старый удалили?", answer: "Да. ReplicaSet заметит, что Pod стало меньше заданного количества, и создаст новый Pod.", navTitle: "Может ли ReplicaSet создать новый Pod, если старый удалили?" },
+        { question: "Используется ли ReplicaSet отдельно?", answer: "Технически можно, но обычно ReplicaSet создаёт и обслуживает Deployment. Вручную им управляют редко.", navTitle: "Используется ли ReplicaSet отдельно?" },
+        { question: "В чём разница между ReplicaSet и ReplicationController?", answer: "Оба объекта следят за количеством Pod. ReplicaSet новее и умеет выбирать Pod по более гибким правилам меток. ReplicationController — старый вариант.", navTitle: "В чём разница между ReplicaSet и ReplicationController?" }
     ]
   },
   {
     id: "section-4", name: "Service", cards: [
-        { question: "Что такое Service?", answer: "Service — объект Kubernetes, который предоставляет стабильный сетевой адрес для доступа к группе Pod. Он распределяет трафик между подходящими Pod.", navTitle: "Что такое Service?" },
-        { question: "Зачем нужен Service?", answer: "Pod могут пересоздаваться и получать новые IP-адреса. Service предоставляет постоянную точку доступа, поэтому приложениям не нужно постоянно узнавать новые IP Pod.", navTitle: "Зачем нужен Service?" },
-        { question: "Какие типы Service существуют?", answer: "1. ClusterIP — доступ к Service внутри кластера.\n2. NodePort — открывает порт на каждом Node.\n3. LoadBalancer — предоставляет внешний балансировщик нагрузки, если инфраструктура это поддерживает.\n4. ExternalName — создаёт DNS-алиас для внешнего доменного имени.", navTitle: "Какие типы Service существуют?" },
-        { question: "Что такое ClusterIP?", answer: "Тип Service по умолчанию. Предоставляет внутренний IP-адрес, доступный изнутри кластера.", navTitle: "Что такое ClusterIP?" },
-        { question: "Что такое NodePort?", answer: "Service, который открывает определённый порт на IP-адресах узлов кластера. Через него можно обращаться к приложению извне, если сеть и firewall это позволяют.", navTitle: "Что такое NodePort?" },
-        { question: "Что такое LoadBalancer?", answer: "Тип Service, который запрашивает внешний балансировщик нагрузки у поддерживаемого облачного или другого интегрированного провайдера.", navTitle: "Что такое LoadBalancer?" },
-        { question: "Что такое ExternalName?", answer: "Service, который возвращает DNS CNAME для указанного внешнего домена. Он не создаёт обычный сетевой прокси к Pod.", navTitle: "Что такое ExternalName?" },
-        { question: "Как Service понимает, к каким Pod направлять трафик?", answer: "Через Labels и Selectors. Service выбирает Pod, у которых Labels соответствуют его Selector.", navTitle: "Как Service понимает, к каким Pod направлять трафик?" },
-        { question: "Что такое TargetPort?", answer: "Порт контейнера, на который Service направляет трафик.", navTitle: "Что такое TargetPort?" },
-        { question: "Чем отличается Port от TargetPort?", answer: "Port — порт самого Service.\nTargetPort — порт приложения внутри Pod.\nNodePort — порт на узлах Kubernetes, если используется соответствующий тип Service.", navTitle: "Чем отличается Port от TargetPort?" },
-        { question: "Что произойдёт, если Selector Service не соответствует Labels Pod?", answer: "Service не найдёт подходящие Pod, и у него не будет соответствующих Endpoint для маршрутизации трафика.", navTitle: "Что произойдёт, если Selector Service не соответствует Labels Pod?" },
-        { question: "Чем Service отличается от Ingress?", answer: "Service обеспечивает сетевую доступность Pod, а Ingress описывает правила маршрутизации HTTP/HTTPS-трафика к Service.", navTitle: "Чем Service отличается от Ingress?" }
+        { question: "Что такое Service?", answer: "Service — это постоянный сетевой адрес, через который другие приложения обращаются к группе Pod. Он направляет запросы на подходящие Pod.", navTitle: "Что такое Service?" },
+        { question: "Зачем нужен Service?", answer: "Pod могут удаляться и создаваться заново, поэтому их IP меняется. Service даёт приложению один постоянный адрес, который не нужно менять после пересоздания Pod.", navTitle: "Зачем нужен Service?" },
+        { question: "Какие типы Service существуют?", answer: "Есть четыре основных типа:\n1. ClusterIP — доступ только внутри кластера.\n2. NodePort — доступ через порт на узлах кластера.\n3. LoadBalancer — внешний балансировщик, если его поддерживает инфраструктура.\n4. ExternalName — DNS-имя, которое указывает на внешний домен.", navTitle: "Какие типы Service существуют?" },
+        { question: "Что такое ClusterIP?", answer: "ClusterIP — стандартный тип Service. Он даёт внутренний IP, по которому приложения внутри Kubernetes могут обращаться к сервису.", navTitle: "Что такое ClusterIP?" },
+        { question: "Что такое NodePort?", answer: "NodePort открывает один и тот же порт на узлах кластера. Через IP узла и этот порт можно попасть к приложению, если сеть и правила доступа это разрешают.", navTitle: "Что такое NodePort?" },
+        { question: "Что такое LoadBalancer?", answer: "LoadBalancer просит инфраструктуру создать внешний балансировщик. Пользователи обращаются к его адресу, а он передаёт запросы в Service.", navTitle: "Что такое LoadBalancer?" },
+        { question: "Что такое ExternalName?", answer: "ExternalName связывает имя Service внутри Kubernetes с внешним доменным именем. Например, приложение может обращаться к имени Service, а DNS перенаправит его на внешний адрес.", navTitle: "Что такое ExternalName?" },
+        { question: "Как Service понимает, к каким Pod направлять трафик?", answer: "Service смотрит на метки Pod. В его настройках указано, какие метки искать. Pod с подходящими метками становятся получателями запросов.", navTitle: "Как Service понимает, к каким Pod направлять трафик?" },
+        { question: "Что такое TargetPort?", answer: "TargetPort — это порт, на котором приложение принимает запрос внутри Pod. Service отправляет запросы с собственного порта на этот порт.", navTitle: "Что такое TargetPort?" },
+        { question: "Чем отличается Port от TargetPort?", answer: "Port — порт, по которому обращаются к Service. TargetPort — порт приложения внутри Pod. NodePort — порт на узле кластера, если Service имеет тип NodePort или LoadBalancer.", navTitle: "Чем отличается Port от TargetPort?" },
+        { question: "Что произойдёт, если Selector Service не соответствует Labels Pod?", answer: "Service не найдёт подходящие Pod. В результате у него не будет адресов Pod, на которые можно отправлять запросы.", navTitle: "Что произойдёт, если Selector Service не соответствует Labels Pod?" },
+        { question: "Чем Service отличается от Ingress?", answer: "Service даёт постоянный адрес для доступа к Pod. Ingress задаёт правила, по которым HTTP/HTTPS-запросы направляются к нужным Service, например по домену или пути URL.", navTitle: "Чем Service отличается от Ingress?" }
     ]
   },
   {
     id: "section-5", name: "Ingress", cards: [
-        { question: "Что такое Ingress?", answer: "Ingress — API-объект Kubernetes, который описывает правила маршрутизации HTTP/HTTPS-трафика к внутренним Service.", navTitle: "Что такое Ingress?" },
-        { question: "Зачем нужен Ingress?", answer: "Чтобы предоставлять доступ к нескольким приложениям через один внешний IP и маршрутизировать запросы по доменам или URL-путям.", navTitle: "Зачем нужен Ingress?" },
-        { question: "Что такое Ingress Controller?", answer: "Это компонент, который отслеживает Ingress-объекты и реализует описанные в них правила. Например, NGINX Ingress Controller.", navTitle: "Что такое Ingress Controller?" },
-        { question: "Чем Ingress отличается от Ingress Controller?", answer: "Ingress — конфигурация правил маршрутизации. Ingress Controller — работающий компонент, который применяет эти правила.", navTitle: "Чем Ingress отличается от Ingress Controller?" },
-        { question: "Может ли Ingress работать без Ingress Controller?", answer: "Сам объект можно создать, но без контроллера правила маршрутизации не будут реализованы.", navTitle: "Может ли Ingress работать без Ingress Controller?" },
-        { question: "Как работает Ingress?", answer: "1. Пользователь обращается к домену.\n2. DNS направляет запрос на внешний IP.\n3. Запрос попадает в Ingress Controller.\n4. Контроллер проверяет правила Ingress.\n5. Направляет запрос в соответствующий Service.\n6. Service направляет трафик в Pod.", navTitle: "Как работает Ingress?" }
+        { question: "Что такое Ingress?", answer: "Ingress — объект с правилами, куда направлять входящие HTTP- и HTTPS-запросы. Например, запросы на site.com направлять в Service сайта, а на site.com/api — в Service API.", navTitle: "Что такое Ingress?" },
+        { question: "Зачем нужен Ingress?", answer: "Ingress нужен, чтобы направлять внешний веб-трафик к разным приложениям через общую точку входа, используя домены и пути URL.", navTitle: "Зачем нужен Ingress?" },
+        { question: "Что такое Ingress Controller?", answer: "Ingress Controller — это запущенная программа, которая читает правила Ingress и действительно направляет по ним запросы. Пример — NGINX Ingress Controller.", navTitle: "Что такое Ingress Controller?" },
+        { question: "Чем Ingress отличается от Ingress Controller?", answer: "Ingress хранит правила: куда направлять запросы. Ingress Controller читает эти правила и выполняет маршрутизацию.", navTitle: "Чем Ingress отличается от Ingress Controller?" },
+        { question: "Может ли Ingress работать без Ingress Controller?", answer: "Сам объект создать можно, но работать маршрутизация не будет. Нужен Ingress Controller, который прочитает правила и начнёт их выполнять.", navTitle: "Может ли Ingress работать без Ingress Controller?" },
+        { question: "Как работает Ingress?", answer: "1. Пользователь открывает домен.\n2. DNS указывает на адрес, ведущий к Ingress Controller.\n3. Controller получает запрос и смотрит его домен и путь.\n4. Находит подходящее правило Ingress.\n5. Передаёт запрос нужному Service.\n6. Service направляет запрос в подходящий Pod.", navTitle: "Как работает Ingress?" }
     ]
   },
   {
     id: "section-6", name: "ConfigMap", cards: [
-        { question: "Что такое ConfigMap?", answer: "ConfigMap — объект Kubernetes для хранения несекретных конфигурационных данных в формате ключ-значение.", navTitle: "Что такое ConfigMap?" },
-        { question: "Для чего нужен ConfigMap?", answer: "Чтобы отделить конфигурацию приложения от Docker-образа. Например, хранить настройки приложения, URL сервисов и параметры окружения.", navTitle: "Для чего нужен ConfigMap?" },
-        { question: "Как передать ConfigMap в Pod?", answer: "Через переменные окружения или подключение ConfigMap как Volume.", navTitle: "Как передать ConfigMap в Pod?" },
-        { question: "Обновится ли ConfigMap внутри работающего Pod?", answer: "При подключении как Volume обновление обычно становится доступным с задержкой. При использовании переменных окружения уже запущенный процесс автоматически не получит новые значения.", navTitle: "Обновится ли ConfigMap внутри работающего Pod?" },
-        { question: "Можно ли хранить пароли в ConfigMap?", answer: "Нет. Для чувствительных данных предназначен Secret.", navTitle: "Можно ли хранить пароли в ConfigMap?" }
+        { question: "Что такое ConfigMap?", answer: "ConfigMap — это объект, в котором хранят обычные настройки приложения: например, адрес базы данных, имя окружения или параметры работы.", navTitle: "Что такое ConfigMap?" },
+        { question: "Для чего нужен ConfigMap?", answer: "ConfigMap позволяет менять настройки отдельно от самого приложения. Не нужно пересобирать контейнер только потому, что изменился адрес сервера или другой параметр.", navTitle: "Для чего нужен ConfigMap?" },
+        { question: "Как передать ConfigMap в Pod?", answer: "Настройки ConfigMap можно передать контейнеру как переменные окружения или подключить как файлы через Volume.", navTitle: "Как передать ConfigMap в Pod?" },
+        { question: "Обновится ли ConfigMap внутри работающего Pod?", answer: "Если ConfigMap подключён как файл через Volume, новые значения обычно появляются в Pod с небольшой задержкой. Если настройки переданы как переменные окружения, уже запущенный процесс сам их не увидит. Приложение обычно нужно перезапустить.", navTitle: "Обновится ли ConfigMap внутри работающего Pod?" },
+        { question: "Можно ли хранить пароли в ConfigMap?", answer: "Не стоит. ConfigMap предназначен для обычных настроек. Пароли и токены хранят в Secret.", navTitle: "Можно ли хранить пароли в ConfigMap?" }
     ]
   },
   {
     id: "section-7", name: "Secret", cards: [
-        { question: "Что такое Secret?", answer: "Secret — объект Kubernetes для хранения чувствительных данных, например паролей, токенов и сертификатов.", navTitle: "Что такое Secret?" },
-        { question: "Чем Secret отличается от ConfigMap?", answer: "ConfigMap хранит обычную конфигурацию, Secret предназначен для чувствительных данных.", navTitle: "Чем Secret отличается от ConfigMap?" },
-        { question: "Зашифрован ли Secret по умолчанию?", answer: "Нет. Данные Secret по умолчанию кодируются в Base64, но это не шифрование. Для защиты необходимо настроить encryption at rest, RBAC и другие механизмы безопасности.", navTitle: "Зашифрован ли Secret по умолчанию?" },
-        { question: "Как передать Secret в Pod?", answer: "Через переменные окружения или подключение в виде Volume.", navTitle: "Как передать Secret в Pod?" },
-        { question: "Кто может получить доступ к Secret?", answer: "Пользователи и сервисные аккаунты, которым разрешён доступ соответствующими RBAC-правилами.", navTitle: "Кто может получить доступ к Secret?" }
+        { question: "Что такое Secret?", answer: "Secret — объект для хранения паролей, токенов, ключей и других данных, которые не следует показывать всем.", navTitle: "Что такое Secret?" },
+        { question: "Чем Secret отличается от ConfigMap?", answer: "ConfigMap хранит обычные настройки, например имя сервера. Secret предназначен для секретных данных, например пароля к базе данных.", navTitle: "Чем Secret отличается от ConfigMap?" },
+        { question: "Зашифрован ли Secret по умолчанию?", answer: "Нет. По умолчанию Kubernetes хранит значение Secret в Base64. Это способ кодирования, а не защита пароля. Для защиты нужно отдельно настроить шифрование данных в etcd и права доступа.", navTitle: "Зашифрован ли Secret по умолчанию?" },
+        { question: "Как передать Secret в Pod?", answer: "Secret можно передать контейнеру как переменные окружения или подключить как файлы через Volume.", navTitle: "Как передать Secret в Pod?" },
+        { question: "Кто может получить доступ к Secret?", answer: "Доступ получают только те пользователи и приложения, которым он разрешён настройками прав Kubernetes, например RBAC. Если права настроены неправильно, Secret могут прочитать лишние пользователи.", navTitle: "Кто может получить доступ к Secret?" }
     ]
   },
   {
     id: "section-8", name: "StatefulSet", cards: [
-        { question: "Что такое StatefulSet?", answer: "StatefulSet — объект Kubernetes для управления stateful-приложениями, которым необходимы стабильные идентификаторы Pod и постоянное хранилище.", navTitle: "Что такое StatefulSet?" },
-        { question: "Для чего нужен StatefulSet?", answer: "Для запуска баз данных, Kafka, Elasticsearch и других приложений, которым важна идентичность экземпляров и сохранение данных.", navTitle: "Для чего нужен StatefulSet?" },
-        { question: "Чем StatefulSet отличается от Deployment?", answer: "Deployment обычно используется для stateless-приложений, где Pod взаимозаменяемы. StatefulSet обеспечивает стабильные имена Pod, упорядоченное управление и привязку постоянных хранилищ.", navTitle: "Чем StatefulSet отличается от Deployment?" },
-        { question: "Что такое стабильное имя Pod в StatefulSet?", answer: "Каждый Pod получает постоянный порядковый идентификатор, например:\npostgres-0\npostgres-1\npostgres-2", navTitle: "Что такое стабильное имя Pod в StatefulSet?" },
-        { question: "Что произойдёт, если Pod StatefulSet удалить?", answer: "StatefulSet создаст новый Pod с тем же порядковым именем и соответствующим PVC, если он настроен и доступен.", navTitle: "Что произойдёт, если Pod StatefulSet удалить?" }
+        { question: "Что такое StatefulSet?", answer: "StatefulSet — объект для приложений, которым важно сохранять постоянное имя каждого Pod и, часто, отдельное хранилище. Например, для узлов базы данных.", navTitle: "Что такое StatefulSet?" },
+        { question: "Для чего нужен StatefulSet?", answer: "StatefulSet используют, когда экземпляры приложения нельзя считать полностью одинаковыми. Например, каждому узлу базы данных может быть нужно своё имя и свой диск с данными.", navTitle: "Для чего нужен StatefulSet?" },
+        { question: "Чем StatefulSet отличается от Deployment?", answer: "Deployment создаёт взаимозаменяемые Pod: любой из них может обслуживать запросы. StatefulSet даёт Pod постоянные имена и помогает сохранять привязку каждого Pod к своему хранилищу.", navTitle: "Чем StatefulSet отличается от Deployment?" },
+        { question: "Что такое стабильное имя Pod в StatefulSet?", answer: "Pod StatefulSet получают имена с постоянными номерами: например, postgres-0, postgres-1 и postgres-2. Если postgres-1 пересоздадут, имя останется postgres-1.", navTitle: "Что такое стабильное имя Pod в StatefulSet?" },
+        { question: "Что произойдёт, если Pod StatefulSet удалить?", answer: "StatefulSet создаст Pod заново с тем же именем. Если к нему был привязан PVC, новый Pod сможет снова использовать это хранилище.", navTitle: "Что произойдёт, если Pod StatefulSet удалить?" }
     ]
   },
   {
     id: "section-9", name: "DaemonSet", cards: [
-        { question: "Что такое DaemonSet?", answer: "DaemonSet гарантирует запуск определённого Pod на каждом подходящем Node кластера.", navTitle: "Что такое DaemonSet?" },
-        { question: "Для чего используется DaemonSet?", answer: "Для запуска системных и инфраструктурных агентов: Fluent Bit, Prometheus Node Exporter, Datadog Agent.", navTitle: "Для чего используется DaemonSet?" },
-        { question: "Чем DaemonSet отличается от Deployment?", answer: "Deployment управляет заданным количеством реплик, а DaemonSet обеспечивает запуск Pod на каждом подходящем узле.", navTitle: "Чем DaemonSet отличается от Deployment?" },
-        { question: "Если добавить новый Node в кластер, что произойдёт?", answer: "DaemonSet автоматически создаст на нём Pod, если Node подходит под условия размещения.", navTitle: "Если добавить новый Node в кластер, что произойдёт?" },
-        { question: "Можно ли ограничить запуск DaemonSet определёнными Node?", answer: "Да, через Node Selector, Node Affinity и другие механизмы планирования.", navTitle: "Можно ли ограничить запуск DaemonSet определёнными Node?" }
+        { question: "Что такое DaemonSet?", answer: "DaemonSet следит, чтобы на каждом подходящем узле кластера работал свой экземпляр Pod.", navTitle: "Что такое DaemonSet?" },
+        { question: "Для чего используется DaemonSet?", answer: "DaemonSet используют для программ, которые нужны на каждом сервере Kubernetes. Например, агент сбора логов или агент мониторинга.", navTitle: "Для чего используется DaemonSet?" },
+        { question: "Чем DaemonSet отличается от Deployment?", answer: "Deployment запускает заданное число Pod, например пять. DaemonSet запускает по одному подходящему Pod на каждом выбранном узле.", navTitle: "Чем DaemonSet отличается от Deployment?" },
+        { question: "Если добавить новый Node в кластер, что произойдёт?", answer: "DaemonSet заметит новый подходящий Node и запустит на нём свой Pod автоматически.", navTitle: "Если добавить новый Node в кластер, что произойдёт?" },
+        { question: "Можно ли ограничить запуск DaemonSet определёнными Node?", answer: "Да. Можно указать метки узлов или правила размещения, чтобы Pod DaemonSet запускались только на нужных Node.", navTitle: "Можно ли ограничить запуск DaemonSet определёнными Node?" }
     ]
   },
   {
     id: "section-10", name: "Job", cards: [
-        { question: "Что такое Job?", answer: "Job — объект Kubernetes, который запускает Pod для выполнения задачи до успешного завершения.", navTitle: "Что такое Job?" },
-        { question: "Для чего используется Job?", answer: "Для миграции базы данных, резервного копирования, обработки данных и других задач, которые должны завершиться.", navTitle: "Для чего используется Job?" },
-        { question: "Чем Job отличается от Deployment?", answer: "Deployment поддерживает постоянно работающие приложения, а Job выполняет задачу до завершения.", navTitle: "Чем Job отличается от Deployment?" },
-        { question: "Что произойдёт, если Pod Job завершится с ошибкой?", answer: "Job может создать новый Pod для повторной попытки, в зависимости от настроек политики перезапуска и ограничений повторных запусков.", navTitle: "Что произойдёт, если Pod Job завершится с ошибкой?" }
+        { question: "Что такое Job?", answer: "Job запускает Pod для выполнения конкретной задачи и следит, чтобы задача завершилась успешно.", navTitle: "Что такое Job?" },
+        { question: "Для чего используется Job?", answer: "Job подходит для задач, которые нужно выполнить и закончить: например, разово обработать данные или выполнить миграцию базы данных.", navTitle: "Для чего используется Job?" },
+        { question: "Чем Job отличается от Deployment?", answer: "Deployment нужен для постоянно работающего приложения. Job запускает задачу, ждёт её завершения и не должен держать её работающей бесконечно.", navTitle: "Чем Job отличается от Deployment?" },
+        { question: "Что произойдёт, если Pod Job завершится с ошибкой?", answer: "Если задача завершится с ошибкой, Job может попробовать запустить её снова. Число попыток и поведение зависят от настроек Job.", navTitle: "Что произойдёт, если Pod Job завершится с ошибкой?" }
     ]
   },
   {
     id: "section-11", name: "CronJob", cards: [
-        { question: "Что такое CronJob?", answer: "CronJob запускает Job по расписанию, используя cron-формат.", navTitle: "Что такое CronJob?" },
-        { question: "Для чего нужен CronJob?", answer: "Для автоматического выполнения периодических задач: бэкапов, очистки логов, отчётов и других операций.", navTitle: "Для чего нужен CronJob?" },
-        { question: "Чем CronJob отличается от Job?", answer: "Job выполняет задачу, а CronJob создаёт Job по расписанию.", navTitle: "Чем CronJob отличается от Job?" }
+        { question: "Что такое CronJob?", answer: "CronJob — объект, который запускает Job по расписанию. Например, каждый день ночью.", navTitle: "Что такое CronJob?" },
+        { question: "Для чего нужен CronJob?", answer: "CronJob используют для повторяющихся задач: ежедневного резервного копирования, очистки старых данных или формирования отчётов.", navTitle: "Для чего нужен CronJob?" },
+        { question: "Чем CronJob отличается от Job?", answer: "Job запускает задачу один раз. CronJob запускает новые Job по заданному расписанию.", navTitle: "Чем CronJob отличается от Job?" }
     ]
   },
   {
     id: "section-12", name: "Namespace", cards: [
-        { question: "Что такое Namespace?", answer: "Namespace — объект Kubernetes для логического разделения ресурсов внутри одного кластера.", navTitle: "Что такое Namespace?" },
-        { question: "Для чего используется Namespace?", answer: "Для разделения окружений, команд и приложений. Например, dev, staging и production.", navTitle: "Для чего используется Namespace?" },
-        { question: "Изолирует ли Namespace сетевой трафик?", answer: "Нет, сам по себе Namespace не обеспечивает сетевую изоляцию. Для этого используются NetworkPolicy и сетевой плагин, который их поддерживает.", navTitle: "Изолирует ли Namespace сетевой трафик?" },
-        { question: "Как посмотреть все Namespace?", answer: "kubectl get namespaces", navTitle: "Как посмотреть все Namespace?" },
-        { question: "Как создать Namespace?", answer: "kubectl create namespace production", navTitle: "Как создать Namespace?" },
-        { question: "Как запустить Pod в определённом Namespace?", answer: "kubectl run nginx --image=nginx -n production", navTitle: "Как запустить Pod в определённом Namespace?" }
+        { question: "Что такое Namespace?", answer: "Namespace — это способ разделить ресурсы одного Kubernetes-кластера на отдельные группы.", navTitle: "Что такое Namespace?" },
+        { question: "Для чего используется Namespace?", answer: "Namespace используют, чтобы разделить приложения и окружения. Например, отдельно держать dev, staging и production в одном кластере.", navTitle: "Для чего используется Namespace?" },
+        { question: "Изолирует ли Namespace сетевой трафик?", answer: "Нет. Namespace сам по себе не запрещает Pod общаться друг с другом. Для ограничения сетевых соединений используют NetworkPolicy, если сетевой плагин кластера её поддерживает.", navTitle: "Изолирует ли Namespace сетевой трафик?" },
+        { question: "Как посмотреть все Namespace?", answer: "Команда: kubectl get namespaces", navTitle: "Как посмотреть все Namespace?" },
+        { question: "Как создать Namespace?", answer: "Команда: kubectl create namespace production", navTitle: "Как создать Namespace?" },
+        { question: "Как запустить Pod в определённом Namespace?", answer: "Команда: kubectl run nginx --image=nginx -n production", navTitle: "Как запустить Pod в определённом Namespace?" }
     ]
   },
   {
     id: "section-13", name: "PersistentVolume (PV)", cards: [
-        { question: "Что такое PersistentVolume?", answer: "PersistentVolume — объект Kubernetes, представляющий выделенное хранилище, доступное кластеру.", navTitle: "Что такое PersistentVolume?" },
-        { question: "Для чего нужен PV?", answer: "Для хранения данных, которые должны сохраняться независимо от жизненного цикла Pod.", navTitle: "Для чего нужен PV?" },
-        { question: "Кто создаёт PV?", answer: "Администратор может создать его вручную либо PV может автоматически создаваться через StorageClass и динамическое выделение хранилища.", navTitle: "Кто создаёт PV?" }
+        { question: "Что такое PersistentVolume?", answer: "PersistentVolume (PV) — это доступное Kubernetes хранилище, например диск или сетевой том.", navTitle: "Что такое PersistentVolume?" },
+        { question: "Для чего нужен PV?", answer: "PV нужен, чтобы данные приложения не исчезали вместе с Pod. Например, база данных хранит файлы на PV, а Pod можно пересоздать отдельно.", navTitle: "Для чего нужен PV?" },
+        { question: "Кто создаёт PV?", answer: "PV может заранее создать администратор. Также Kubernetes может создать его автоматически, если настроен StorageClass и поддерживается динамическое выделение дисков.", navTitle: "Кто создаёт PV?" }
     ]
   },
   {
     id: "section-14", name: "PersistentVolumeClaim (PVC)", cards: [
-        { question: "Что такое PVC?", answer: "PersistentVolumeClaim — запрос на выделение хранилища с определёнными характеристиками, например размером и режимом доступа.", navTitle: "Что такое PVC?" },
-        { question: "Чем PV отличается от PVC?", answer: "PV представляет само хранилище, PVC представляет запрос приложения на использование этого хранилища.", navTitle: "Чем PV отличается от PVC?" },
-        { question: "Что произойдёт, если удалить Pod с подключённым PVC?", answer: "Данные обычно сохраняются в хранилище и могут быть подключены к новому Pod. Но фактическое поведение зависит от StorageClass, PV и политики удаления.", navTitle: "Что произойдёт, если удалить Pod с подключённым PVC?" },
-        { question: "Что такое StorageClass?", answer: "StorageClass определяет класс хранилища и параметры его динамического выделения.", navTitle: "Что такое StorageClass?" }
+        { question: "Что такое PVC?", answer: "PersistentVolumeClaim (PVC) — это запрос приложения на хранилище. В нём указывают, сколько места нужно и какой тип доступа требуется.", navTitle: "Что такое PVC?" },
+        { question: "Чем PV отличается от PVC?", answer: "PV — само хранилище. PVC — заявка на его использование. Pod подключает хранилище через PVC.", navTitle: "Чем PV отличается от PVC?" },
+        { question: "Что произойдёт, если удалить Pod с подключённым PVC?", answer: "Обычно данные остаются на диске, потому что удаление Pod не означает удаление PVC или PV. Но сохранность зависит от настроек хранилища и политики удаления.", navTitle: "Что произойдёт, если удалить Pod с подключённым PVC?" },
+        { question: "Что такое StorageClass?", answer: "StorageClass описывает, какой тип хранилища нужно создать и с какими настройками. Например, он может указывать, какой тип диска использовать.", navTitle: "Что такое StorageClass?" }
     ]
   },
   {
     id: "section-15", name: "Node", cards: [
-        { question: "Что такое Node?", answer: "Node — физический или виртуальный сервер, на котором запускаются Pod Kubernetes.", navTitle: "Что такое Node?" },
-        { question: "Какие основные компоненты работают на Node?", answer: "Kubelet — управляет состоянием Pod на узле.\nContainer Runtime — запускает контейнеры, например containerd.\nKube-proxy — реализует сетевые правила Service в традиционных конфигурациях кластера.", navTitle: "Какие основные компоненты работают на Node?" },
-        { question: "Чем Control Plane отличается от Worker Node?", answer: "Control Plane управляет кластером, а Worker Node выполняет рабочие нагрузки.", navTitle: "Чем Control Plane отличается от Worker Node?" }
+        { question: "Что такое Node?", answer: "Node — это физический сервер или виртуальная машина, на которой Kubernetes запускает Pod.", navTitle: "Что такое Node?" },
+        { question: "Какие основные компоненты работают на Node?", answer: "Kubelet следит за Pod на этом сервере. Container Runtime, например containerd, запускает контейнеры. Kube-proxy настраивает работу Service в тех кластерах, где используется этот компонент.", navTitle: "Какие основные компоненты работают на Node?" },
+        { question: "Чем Control Plane отличается от Worker Node?", answer: "Control Plane управляет кластером: принимает команды и решает, где запускать приложения. Worker Node — сервер, на котором непосредственно работают Pod.", navTitle: "Чем Control Plane отличается от Worker Node?" }
     ]
   },
   {
     id: "section-16", name: "ServiceAccount", cards: [
-        { question: "Что такое ServiceAccount?", answer: "ServiceAccount — объект, предоставляющий идентичность процессам и приложениям внутри Kubernetes.", navTitle: "Что такое ServiceAccount?" },
-        { question: "Для чего нужен ServiceAccount?", answer: "Например, чтобы Pod мог обращаться к Kubernetes API с определёнными разрешениями.", navTitle: "Для чего нужен ServiceAccount?" },
-        { question: "Чем ServiceAccount отличается от User Account?", answer: "ServiceAccount предназначен для приложений и процессов, User Account представляет пользователя-человека. В Kubernetes нет встроенного объекта User, аналогичного ServiceAccount.", navTitle: "Чем ServiceAccount отличается от User Account?" }
+        { question: "Что такое ServiceAccount?", answer: "ServiceAccount — это учётная запись, которую использует приложение внутри Pod, когда ему нужно обратиться к Kubernetes API.", navTitle: "Что такое ServiceAccount?" },
+        { question: "Для чего нужен ServiceAccount?", answer: "Например, приложение внутри Pod может получить список других Pod через Kubernetes API. ServiceAccount вместе с правами определяет, разрешено ли ему это делать.", navTitle: "Для чего нужен ServiceAccount?" },
+        { question: "Чем ServiceAccount отличается от User Account?", answer: "ServiceAccount предназначен для приложений. Пользовательская учётная запись предназначена для человека. В Kubernetes ServiceAccount является встроенным объектом, а обычные пользователи управляются иначе.", navTitle: "Чем ServiceAccount отличается от User Account?" }
     ]
   },
   {
     id: "section-17", name: "RBAC", cards: [
-        { question: "Что такое RBAC?", answer: "Role-Based Access Control — механизм управления доступом к ресурсам Kubernetes на основании ролей и разрешений.", navTitle: "Что такое RBAC?" },
-        { question: "Какие основные объекты RBAC существуют?", answer: "Role — разрешения в конкретном Namespace.\nClusterRole — разрешения на уровне всего кластера или набор разрешений, которые можно использовать в Namespace.\nRoleBinding — привязывает Role или ClusterRole к субъекту в Namespace.\nClusterRoleBinding — привязывает ClusterRole на уровне кластера.", navTitle: "Какие основные объекты RBAC существуют?" },
-        { question: "Чем Role отличается от ClusterRole?", answer: "Role ограничена определённым Namespace, ClusterRole может предоставлять доступ к кластерным ресурсам и использоваться для разрешений в нескольких Namespace.", navTitle: "Чем Role отличается от ClusterRole?" }
+        { question: "Что такое RBAC?", answer: "RBAC — это система прав доступа Kubernetes. Она определяет, кто и какие действия может выполнять: например, кто может смотреть Pod, а кто может удалять Deployment.", navTitle: "Что такое RBAC?" },
+        { question: "Какие основные объекты RBAC существуют?", answer: "Role задаёт права внутри одного Namespace. ClusterRole задаёт права на уровне кластера или набор прав, который можно использовать в Namespace. RoleBinding связывает права с пользователем или ServiceAccount в Namespace. ClusterRoleBinding выдаёт права на уровне всего кластера.", navTitle: "Какие основные объекты RBAC существуют?" },
+        { question: "Чем Role отличается от ClusterRole?", answer: "Role действует только внутри одного Namespace. ClusterRole может давать права на ресурсы всего кластера, например Node, или использоваться для выдачи прав в разных Namespace.", navTitle: "Чем Role отличается от ClusterRole?" }
     ]
   },
   {
     id: "section-18", name: "Дополнительные объекты и механизмы", cards: [
-        { question: "Что такое HPA?", answer: "HPA (HorizontalPodAutoscaler) автоматически изменяет количество реплик приложения на основе метрик, например загрузки CPU или памяти.", navTitle: "Что такое HPA?" },
-        { question: "Что такое VPA?", answer: "VPA (VerticalPodAutoscaler) рекомендует или автоматически изменяет значения CPU и RAM requests и limits контейнеров.", navTitle: "Что такое VPA?" },
-        { question: "Что такое NetworkPolicy?", answer: "NetworkPolicy — объект Kubernetes, который ограничивает сетевой трафик между Pod и внешними адресами. Для применения NetworkPolicy сетевой плагин кластера должен поддерживать этот механизм.", navTitle: "Что такое NetworkPolicy?" }
+        { question: "Что такое HPA?", answer: "HPA автоматически увеличивает или уменьшает количество Pod в приложении. Например, если CPU долго загружен выше заданного уровня, HPA может добавить Pod. Для работы нужны доступные метрики.", navTitle: "Что такое HPA?" },
+        { question: "Что такое VPA?", answer: "VPA подбирает приложению подходящие значения CPU и памяти. В зависимости от режима он может только рекомендовать значения или менять requests и limits контейнеров.", navTitle: "Что такое VPA?" },
+        { question: "Что такое NetworkPolicy?", answer: "NetworkPolicy задаёт правила, какие сетевые соединения разрешены для Pod, а какие запрещены. Например, можно разрешить приложению обращаться к базе данных, но запретить доступ к нему из других Pod. Для работы NetworkPolicy сетевой плагин кластера должен её поддерживать.", navTitle: "Что такое NetworkPolicy?" }
     ]
   }
 ];
