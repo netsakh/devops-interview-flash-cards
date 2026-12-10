@@ -3,240 +3,167 @@ import "./App.css";
 
 const sections = [
   {
-    "id": "kubernetes",
-    "name": "Kubernetes",
-    "cards": [
-      {
-        "question": "Что происходит при `kubectl apply -f pod.yaml`?",
-        "answer": "→ Pod реально запущен\nДопустим:\napiVersion: v1\nkind: Pod\nmetadata:\n  name: nginx\nspec:\n  containers:\n    - name: nginx\n      image: nginx:1.27\n      resources:\n        requests:\n          cpu: “500m”\n          memory: “512Mi”\n        limits:\n          cpu: “1”\n          memory: “1Gi”\n      ports:\n        - containerPort: 80\nТы выполняешь:\nkubectl apply -f pod.yaml\nШаг 1. kubectl\nkubectl:\n1. читает YAML;\n2. понимает apiVersion, kind, metadata, spec;\n3. формирует HTTP-запрос к Kubernetes API;\n4. отправляет его на kube-apiserver.\nВажно:\nkubectl НЕ создаёт Pod на сервере напрямую.\nОн только разговаривает с API Server.",
-        "navTitle": "Что происходит при `kubectl apply -f pod.yaml`?"
-      },
-      {
-        "question": "kube-apiserver",
-        "answer": "Запрос приходит в:\nkube-apiserver\nAPI Server делает несколько вещей:\nAuthentication\n      ↓\nAuthorization\n      ↓\nAdmission\n      ↓\nValidation\n      ↓\nPersistence\nAuthentication\nКто ты?\nНапример:\ncertificate\nservice account token\nOIDC\nAuthorization\nИмеешь ли ты право создать Pod?\nНапример:\nRBAC\nПроверяется:\nuser → role → permission\nAdmission\nЗдесь могут работать:\n• Mutating Admission Webhook\n• Validating Admission Webhook\n• встроенные admission controllers\nНапример, webhook может автоматически добавить:\nresources:\n  requests:\n    cpu: 100m\nили sidecar:\napp container\nsidecar container\nValidation\nAPI Server проверяет, что объект соответствует Kubernetes API.\nПосле этого объект записывается в:\netcd",
-        "navTitle": "kube-apiserver"
-      },
-      {
-        "question": "etcd",
-        "answer": "etcd хранит желаемое состояние Kubernetes.\nНапример:\nPod nginx должен существовать\nimage = nginx:1.27\nreplicas = ...\nresources = ...\nНо etcd не запускает контейнер.\nОн просто хранит состояние.\nПолучается:\nkubectl\n   ↓\nkube-apiserver\n   ↓\nauthentication / authorization / admission\n   ↓\netcd\nPod уже существует как объект Kubernetes, но контейнер ещё не запущен.",
-        "navTitle": "etcd"
-      },
-      {
-        "question": "Scheduler",
-        "answer": "Появляется:\nkube-scheduler\nScheduler смотрит на Pod, у которого ещё нет:\nspec.nodeName\nТо есть Pod ещё не назначен на конкретную Node.\nScheduler выбирает:\nPod → Node\nНапример:\nPod nginx\n    ↓\nnode-1",
-        "navTitle": "Scheduler"
-      },
-      {
-        "question": "Как Scheduler выбирает Node",
-        "answer": "Основные вещи:\nRequests\nНапример:\nresources:\n  requests:\n    cpu: 500m\n    memory: 512Mi\nScheduler смотрит именно на requests при планировании.\nЕсли Node:\nCPU allocatable = 4 CPU\nа уже занято requests:\n3.7 CPU\nто Pod с:\n500m\nтуда нормально не запланируется.",
-        "navTitle": "Как Scheduler выбирает Node"
-      },
-      {
-        "question": "Requests ≠ реальное потребление",
-        "answer": "Допустим:\nrequests:\n  cpu: 500m\n\nlimits:\n  cpu: 1\nScheduler говорит:\nМне нужно зарезервировать под этот Pod 0.5 CPU.\nНо приложение реально может потреблять:\n100m\nили:\n800m\nили упереться в:\n1 CPU\nRequests используются прежде всего для планирования и QoS, а limits задают ограничения.",
-        "navTitle": "Requests ≠ реальное потребление"
-      },
-      {
-        "question": "Что ещё учитывает Scheduler",
-        "answer": "Кроме ресурсов:\nnodeSelector\nnodeSelector:\n  disktype: ssd\nPod можно поставить только на Node с соответствующим label.\nAffinity\nНапример:\nхочу быть рядом с Pod X\nили:\nхочу на определённых Node\nAnti-affinity\nНапример:\nне хочу, чтобы два экземпляра приложения оказались на одной Node\nTaints / tolerations\nNode:\ntaint\nPod:\ntoleration\nБез подходящей toleration Pod туда не попадёт.\ntopology spread constraints\nРаспределение Pod’ов между:\nnodes\nzones\nregions\nи т.д.",
-        "navTitle": "Что ещё учитывает Scheduler"
-      },
-      {
-        "question": "Scheduler назначает Node",
-        "answer": "Scheduler в итоге записывает:\nspec:\n  nodeName: node-1\nТо есть:\nPod\n ↓\nnode-1\nНо контейнер всё ещё не запущен.",
-        "navTitle": "Scheduler назначает Node"
-      },
-      {
-        "question": "kubelet",
-        "answer": "На node-1 работает:\nkubelet\nKubelet постоянно следит за API Server и получает информацию:\nНа этой Node должен существовать Pod nginx.\nKubelet начинает приводить фактическое состояние к желаемому.\nЭто ключевая идея Kubernetes:\nDesired State\n      ↓\nControllers / kubelet\n      ↓\nActual State",
-        "navTitle": "kubelet"
-      },
-      {
-        "question": "kubelet → CRI",
-        "answer": "Kubelet сам не запускает контейнеры напрямую.\nОн обращается к:\nContainer Runtime\nчерез:\nCRI\nНапример:\nkubelet\n   ↓\nCRI\n   ↓\ncontainerd\nВ современных Kubernetes часто:\nkubelet\n   ↓\ncontainerd",
-        "navTitle": "kubelet → CRI"
-      },
-      {
-        "question": "containerd",
-        "answer": "Работает container runtime.\nContainerd отвечает за:\n• image management;\n• создание контейнеров;\n• запуск контейнеров;\n• lifecycle.\nНо здесь есть интересный момент.\nContainerd сам обычно использует:\ncontainerd\n    ↓\ncontainerd-shim\n    ↓\nrunc",
-        "navTitle": "containerd"
-      },
-      {
-        "question": "Где появляется runc",
-        "answer": "runc — это OCI runtime.\nОн непосредственно занимается созданием Linux container environment.\nУпрощённо:\nkubelet\n   ↓\nCRI\n   ↓\ncontainerd\n   ↓\ncontainerd-shim\n   ↓\nrunc\n   ↓\nLinux namespaces\ncgroups\ncapabilities\nrootfs\nprocess\nrunc создаёт изолированный процесс.\nНапример:\nPID namespace\nNET namespace\nMOUNT namespace\nUTS namespace\nIPC namespace\nи применяет:\ncgroups",
-        "navTitle": "Где появляется runc"
-      },
-      {
-        "question": "А где image?",
-        "answer": "Если image:\nnginx:1.27\nещё отсутствует на Node:\ncontainerd\n   ↓\npull image\n   ↓\nregistry\nНапример:\nDocker Hub\nПосле этого image оказывается локально.",
-        "navTitle": "А где image?"
-      },
-      {
-        "question": "Создание Pod sandbox",
-        "answer": "Pod — это не просто один контейнер.\nKubernetes создаёт специальный pause container / Pod sandbox.\nУпрощённо:\nPod\n├── pause\n├── nginx\n└── sidecar\nPause-контейнер держит сетевой namespace Pod.\nПоэтому контейнеры внутри одного Pod могут использовать:\nlocalhost\nмежду собой.\nНапример:\nnginx:80\nsidecar → localhost:80",
-        "navTitle": "Создание Pod sandbox"
-      },
-      {
-        "question": "CNI",
-        "answer": "После создания Pod sandbox Kubernetes должен дать Pod сеть.\nContainer runtime / kubelet взаимодействует с:\nCNI\nНапример:\nCalico\nCilium\nFlannel\nCNI делает примерно:\nсоздать network namespace\n       ↓\nсоздать veth pair\n       ↓\nодин конец → Pod\n       ↓\nвторой → Node network\n       ↓\nназначить IP\n       ↓\nнастроить маршруты\nВ результате:\nPod\nIP: 10.244.x.x",
-        "navTitle": "CNI"
-      },
-      {
-        "question": "Потом запускается application container",
-        "answer": "Далее:\nrunc\n   ↓\nnginx process\nи Pod становится примерно:\nPod\n│\n├── pause\n│\n└── nginx\n      └── nginx process\nKubelet получает статус и через API Server обновляет:\nstatus:\n  phase: Running",
-        "navTitle": "Потом запускается application container"
-      },
-      {
-        "question": "А теперь самое интересное: Probes",
-        "answer": "Допустим:\nlivenessProbe:\n  httpGet:\n    path: /health\n    port: 80\n\nreadinessProbe:\n  httpGet:\n    path: /ready\n    port: 80\n\nstartupProbe:\n  httpGet:\n    path: /startup\n    port: 80\nЭто три разных механизма.",
-        "navTitle": "А теперь самое интересное: Probes"
-      },
-      {
-        "question": "Startup Probe",
-        "answer": "startupProbe отвечает:\nПриложение вообще успело запуститься?\nНапример, приложение стартует 60 секунд.\nБез startupProbe:\ncontainer starts\n↓\nlivenessProbe\n↓\nfailure\n↓\nrestart\n↓\nlivenessProbe\n↓\nfailure\n↓\nrestart\nПолучается прекрасный Kubernetes-цирк.\nС startupProbe:\nstartupProbe\n   ↓\nждём запуска приложения\n   ↓\nsuccess\n   ↓\nначинаются liveness/readiness\nПока startup probe не прошла успешно, Kubernetes не применяет liveness/readiness проверки обычным образом.",
-        "navTitle": "Startup Probe"
-      },
-      {
-        "question": "Readiness Probe",
-        "answer": "Она отвечает:\nМожно ли сейчас отправлять этому Pod пользовательский трафик?\nНапример:\nPod запускается\n       ↓\nreadiness = FAIL\n       ↓\nPod НЕ должен получать Service traffic\n       ↓\nприложение готово\n       ↓\nreadiness = SUCCESS\n       ↓\nPod становится Ready\nОчень важное различие:\nReadiness FAIL не перезапускает контейнер.\nPod просто считается неготовым.",
-        "navTitle": "Readiness Probe"
-      },
-      {
-        "question": "Liveness Probe",
-        "answer": "Отвечает:\nПриложение живо или его нужно перезапустить?\nНапример:\nliveness = FAIL\n      ↓\nkubelet\n      ↓\nrestart container\nТо есть:\nReadiness\n→ убрать из трафика\n\nLiveness\n→ перезапустить контейнер",
-        "navTitle": "Liveness Probe"
-      },
-      {
-        "question": "Как трафик попадает в Pod",
-        "answer": "Допустим:\nClient\n   ↓\nService\n   ↓\nPod\nService выбирает Pod через labels:\nselector:\n  app: nginx\nНапример:\nService\n   │\n   ├── Pod nginx-1\n   ├── Pod nginx-2\n   └── Pod nginx-3\nНо важный момент:\nPod должен быть Ready, чтобы нормально участвовать в endpoints для обычного Service traffic.\nУпрощённо:\nreadiness probe\n      ↓\nReady\n      ↓\nEndpointSlice\n      ↓\nService routing\n      ↓\nPod",
-        "navTitle": "Как трафик попадает в Pod"
-      },
-      {
-        "question": "kube-proxy / dataplane",
-        "answer": "Дальше трафик реализуется через Kubernetes network dataplane.\nВ классическом варианте:\nService ClusterIP\n       ↓\nkube-proxy\n       ↓\niptables / IPVS\n       ↓\nPod IP\nНо современные CNI могут использовать собственную dataplane-реализацию, например eBPF.\nПоэтому на собеседовании лучше говорить:\nService предоставляет стабильный виртуальный IP и выбирает backend’ы через EndpointSlice, а конкретная реализация dataplane зависит от CNI и сетевой конфигурации кластера.\nЭто гораздо сильнее, чем механически повторять:\nkube-proxy всегда делает iptables.\nПотому что мир, к сожалению, не обязан соответствовать твоему конспекту.",
-        "navTitle": "kube-proxy / dataplane"
-      },
-      {
-        "question": "Вся цепочка целиком",
-        "answer": "Полная цепочка:\nkubectl apply -f pod.yaml\n        │\n▼\n   kube-apiserver\n        │\n        ├── Authentication\n        ├── Authorization\n        ├── Admission\n        └── Validation\n        │\n        ▼\n      etcd\n        │\n        ▼\n kube-scheduler\n        │\n        │ выбирает Node\n        ▼\n     node-1\n        │\n      kubelet\n        │\n        ▼\n       CRI\n        │\n        ▼\n   containerd\n        │\n        ├── pull image\n        │\n        ├── Pod sandbox\n        │\n        ▼\n       CNI\n        │\n        ├── network namespace\n        ├── IP\n        └── routing\n        │\n        ▼\ncontainerd-shim\n        │\n        ▼\n       runc\n        │\n        ├── namespaces\n        ├── cgroups\n        ├── rootfs\n        └── process\n        │\n        ▼\n   application\n        │\n        ├── startupProbe\n        │\n        ├── readinessProbe\n        │       │\n        │       ▼\n        │   EndpointSlice\n        │       │\n        │       ▼\n        │     Service\n        │\n        └── livenessProbe\n                │\n                ▼\n          restart container",
-        "navTitle": "Вся цепочка целиком"
-      },
-      {
-        "question": "Что такое Deployment?",
-        "answer": "Deployment управляет ReplicaSet и обеспечивает заданное количество Pod’ов для stateless-приложения.\n\nОсновные задачи:\n• создание и обновление ReplicaSet;\n• поддержание нужного количества Pod’ов;\n• rolling update;\n• rollback предыдущей версии.\n\nСвязь:\nDeployment\n   ↓\nReplicaSet\n   ↓\nPod’ы",
-        "navTitle": "Deployment"
-      },
-      {
-        "question": "Что такое ReplicaSet?",
-        "answer": "ReplicaSet поддерживает заданное количество одинаковых Pod’ов.\n\nЕсли один Pod удалился или упал, ReplicaSet создаёт новый, чтобы вернуть фактическое количество Pod’ов к desired replicas.\n\nОбычно ReplicaSet создаётся и управляется Deployment.",
-        "navTitle": "ReplicaSet"
-      },
-      {
-        "question": "Что такое StatefulSet?",
-        "answer": "StatefulSet используется для приложений, которым нужна стабильная идентичность Pod’ов и состояние.\n\nPod’ы StatefulSet имеют стабильные имена и могут иметь собственные PersistentVolume через volumeClaimTemplates.\n\nПример имён:\napp-0\napp-1\napp-2",
-        "navTitle": "StatefulSet"
-      },
-      {
-        "question": "Что такое DaemonSet?",
-        "answer": "DaemonSet обеспечивает запуск Pod’а на каждой подходящей Node.\n\nПри добавлении новой Node DaemonSet создаёт на ней Pod автоматически.\n\nТипичные применения:\n• node-level monitoring;\n• log collectors;\n• сетевые агенты.",
-        "navTitle": "DaemonSet"
-      },
-      {
-        "question": "Что такое taints и tolerations?",
-        "answer": "Taint задаётся на Node и запрещает размещение Pod’ов, если у них нет соответствующей toleration.\n\nNode:\ntaint\n   ↓\nPod\n   ↓\ntoleration\n\nTaint действует как ограничение на Node, а toleration разрешает конкретному Pod находиться на такой Node. Toleration сама по себе не заставляет Pod выбрать эту Node.",
-        "navTitle": "Taints и tolerations"
-      },
-      {
-        "question": "Что такое affinity и anti-affinity?",
-        "answer": "Affinity задаёт предпочтения или требования к размещению Pod’а относительно Node или других Pod’ов.\n\nAnti-affinity задаёт предпочтение или требование не размещать Pod рядом с определёнными Pod’ами.\n\nПримеры:\n• affinity: запускать Pod на Node с нужным label;\n• pod affinity: размещать Pod рядом с определённым приложением;\n• pod anti-affinity: распределять реплики приложения по разным Node.",
-        "navTitle": "Affinity и anti-affinity"
-      },
-      {
-        "question": "Как устроен Ingress?",
-        "answer": "Ingress описывает правила входящего HTTP/HTTPS-трафика в кластер.\n\nУпрощённо:\nClient\n   ↓\nIngress Controller\n   ↓\nService\n   ↓\nPod\n\nIngress сам по себе не является прокси-сервером. Фактическую обработку трафика выполняет Ingress Controller, например NGINX Ingress Controller.",
-        "navTitle": "Ingress"
-      },
-      {
-        "question": "Как диагностировать Pod в статусе Pending?",
-        "answer": "Сначала:\nkubectl get pod <pod>\nkubectl describe pod <pod>\n\nВ `describe` нужно смотреть Events.\n\nТипичные причины:\n• Pod не удалось запланировать на Node;\n• недостаточно ресурсов по requests;\n• taints без подходящей toleration;\n• affinity / nodeSelector не позволяют выбрать Node;\n• проблемы с PVC, если Pod ожидает volume.\n\nСледующий шаг зависит от причины, указанной в Events.",
-        "navTitle": "Диагностика Pending"
-      },
-      {
-        "question": "Как диагностировать CrashLoopBackOff?",
-        "answer": "Сначала:\nkubectl get pod <pod>\nkubectl describe pod <pod>\nkubectl logs <pod> --previous\n\n`CrashLoopBackOff` означает, что контейнер завершается, Kubernetes пытается его перезапустить и увеличивает задержку между попытками.\n\nНужно проверить:\n• логи предыдущего запуска;\n• Exit Code;\n• Events;\n• liveness/startup probes;\n• command/args;\n• OOMKilled и лимит памяти.",
-        "navTitle": "Диагностика CrashLoopBackOff"
-      },
-      {
-        "question": "Как диагностировать ImagePullBackOff?",
-        "answer": "Сначала:\nkubectl describe pod <pod>\n\nОсновная информация обычно находится в Events.\n\nНужно проверить:\n• правильность имени и тега image;\n• доступность registry;\n• imagePullSecrets для приватного registry;\n• права доступа к image;\n• сетевое соединение Node с registry.\n\n`ImagePullBackOff` означает, что Kubernetes не смог скачать image и будет повторять попытки с увеличивающейся задержкой.",
-        "navTitle": "Диагностика ImagePullBackOff"
-      },
-      {
-        "question": "Как диагностировать другие проблемные статусы Pod?",
-        "answer": "Базовый порядок диагностики:\nkubectl get pod <pod> -o wide\nkubectl describe pod <pod>\nkubectl logs <pod>\nkubectl logs <pod> --previous\n\nСмотреть нужно прежде всего:\n• STATUS;\n• Conditions;\n• Events;\n• состояние контейнеров;\n• restart count;\n• Exit Code;\n• probes;\n• requests/limits.\n\nЧастые состояния и ошибки: ErrImagePull, CreateContainerConfigError, RunContainerError, OOMKilled, ContainerCreating. Причина обычно видна в Events, state контейнера и логах.",
-        "navTitle": "Диагностика статусов Pod"
-      },
-      {
-        "question": "В чём отличие PV от PVC?",
-        "answer": "PV (PersistentVolume) — ресурс Kubernetes, представляющий доступное постоянное хранилище.\n\nPVC (PersistentVolumeClaim) — запрос приложения на определённый объём и параметры хранилища.\n\nУпрощённо:\nPod\n ↓\nPVC\n ↓\nPV\n ↓\nStorage\n\nPVC запрашивает storage, а PV предоставляет его. PV может быть создан заранее или динамически создан через StorageClass.",
-        "navTitle": "PV vs PVC"
-      },
-      {
-        "question": "Что особенно важно знать для мок-собеса",
-        "answer": "Pod lifecycle\n• Pending\n• Running\n• Succeeded\n• Failed\n• Unknown\nScheduler\n• requests\n• limits\n• affinity\n• anti-affinity\n• taints\n• tolerations\n• nodeSelector\n• topology spread\nResources\nЗнать:\nrequests\nlimits\nQoS classes\ncgroups\nCPU throttling\nmemory OOM\nОсобенно:\nGuaranteed\nBurstable\nBestEffort\nRuntime\nЗнать цепочку:\nkubelet\n→ CRI\n→ containerd\n→ shim\n→ runc\n→ Linux kernel\nNetwork\nPod IP\nCNI\nService\nClusterIP\nEndpointSlice\nkube-proxy\niptables/IPVS/eBPF\nIngress\nProbes\nОтличать:\nstartup\nreadiness\nliveness",
-        "navTitle": "Что особенно важно знать для мок-собеса"
-      }
+    id: "section-1", name: "Pod", cards: [
+        { question: "Что такое Pod?", answer: "Pod — минимальная запускаемая единица Kubernetes. Он содержит один или несколько контейнеров, которые совместно используют сетевое пространство и могут использовать общие тома.", navTitle: "Что такое Pod?" },
+        { question: "Может ли Pod содержать несколько контейнеров?", answer: "Да. Например, основной контейнер приложения и sidecar-контейнер для сбора логов.", navTitle: "Может ли Pod содержать несколько контейнеров?" },
+        { question: "У каждого Pod свой IP-адрес?", answer: "Да. Каждый Pod получает собственный IP-адрес внутри кластера.", navTitle: "У каждого Pod свой IP-адрес?" },
+        { question: "Что происходит, если Pod падает?", answer: "Сам по себе Pod автоматически не восстанавливается. Если он управляется Deployment, ReplicaSet или другим контроллером, контроллер создаст новый Pod.", navTitle: "Что происходит, если Pod падает?" },
+        { question: "Можно ли подключиться к Pod напрямую?", answer: "Да, через его IP или командой kubectl port-forward. Но IP Pod может измениться после пересоздания.", navTitle: "Можно ли подключиться к Pod напрямую?" },
+        { question: "Чем отличается Pod от Container?", answer: "Container — запущенный экземпляр приложения. Pod — Kubernetes-объект, внутри которого запускаются контейнеры.", navTitle: "Чем отличается Pod от Container?" },
+        { question: "Что такое Init Container?", answer: "Это контейнер, который выполняется до запуска основных контейнеров Pod. Например, он может проверить доступность базы данных или подготовить файлы.", navTitle: "Что такое Init Container?" },
+        { question: "Что такое Sidecar Container?", answer: "Дополнительный контейнер внутри Pod, который выполняет вспомогательную функцию: сбор логов, проксирование трафика или мониторинг.", navTitle: "Что такое Sidecar Container?" }
     ]
   },
   {
-    "id": "terraform",
-    "name": "Terraform",
-    "cards": [
-      {
-        "question": "Terraform: вторая часть собеса",
-        "answer": "Вторая часть собеседования по Terraform: без привязки к провайдерам, структура организации, imports, loops, state. Основной фокус — Terraform Core, а не AWS resource’ы.\nСтруктура\nНужно понимать:\nmain.tf\nvariables.tf\noutputs.tf\nlocals.tf\nproviders.tf\nversions.tf\nterraform.tfvars\nИ главное:\nroot module\n    ↓\nchild module\nНапример:\ninfrastructure/\n├── environments/\n│   ├── dev/\n│   └── prod/\n│\n└── modules/\n    ├── network/\n    ├── compute/\n    └── database/",
-        "navTitle": "Terraform: вторая часть собеса"
-      },
-      {
-        "question": "Terraform modules",
-        "answer": "\nmodule “network” {\n  source = “../../modules/network”\n\n  cidr = var.cidr\n}\nЧто происходит:\nroot module\n     ↓\nchild module\n     ↓\nvariables\n     ↓\nresources\n     ↓\noutputs\n     ↓\nroot module",
-        "navTitle": "Terraform modules"
-      },
-      {
-        "question": "count",
-        "answer": "Например:\nresource “example” “server” {\n  count = 3\n}\nПолучишь:\nexample.server[0]\nexample.server[1]\nexample.server[2]\nГлавная проблема count:\nесли удалить элемент из середины списка, индексы могут сдвинуться.\nПоэтому для идентифицируемых объектов часто лучше:\nfor_each",
-        "navTitle": "count"
-      },
-      {
-        "question": "for_each",
-        "answer": "resource “example” “server” {\n  for_each = {\n    web = “web-server”\n    db  = “database”\n  }\n\n  name = each.value\n}\nАдреса:\nexample.server[“web”]\nexample.server[“db”]\nЭто стабильнее, если объектам соответствуют ключи.",
-        "navTitle": "for_each"
-      },
-      {
-        "question": "for",
-        "answer": "Например:\n[for x in var.users : upper(x)]\nили:\n{\n  for user in var.users :\n  user => upper(user)\n}\nНужно понимать разницу:\nfor expression\nи:\nfor_each meta-argument\nЭто не одно и то же.",
-        "navTitle": "for"
-      },
-      {
-        "question": "Terraform state",
-        "answer": "Terraform имеет:\nconfiguration\n      ↓\nstate\n      ↓\nreal infrastructure\nState нужен Terraform, чтобы понимать:\nкакой объект конфигурации соответствует какому реальному объекту.\n\n\nterraform plan\nСравнивает:\nconfiguration\n      +\nstate\n      +\nrefresh/current remote state\n      ↓\ndesired changes\n\n\nterraform apply\nСоздаёт изменения, которые были рассчитаны Terraform.\nПосле применения:\nstate\nобновляется.",
-        "navTitle": "Terraform state"
-      },
-      {
-        "question": "Import",
-        "answer": "Допустим, ресурс уже существует:\nreal infrastructure\nно Terraform его не знает.\nМожно выполнить:\nterraform import ...\nСмысл:\nexisting resource\n       ↓\nTerraform state\nНо import не создаёт Terraform configuration автоматически в классическом понимании процесса.\nПосле импорта всё равно нужна соответствующая декларация ресурса в `.tf`.\nВ современных версиях Terraform также существуют декларативные `import` blocks.",
-        "navTitle": "Import"
-      },
-      {
-        "question": "State commands",
-        "answer": "\nterraform state list\nterraform state show\nterraform state mv\nterraform state rm\nИ понимать, что они делают.\nОсобенно:\nterraform state rm\nне удаляет реальный ресурс.\nОн убирает объект из Terraform state.\nПосле этого Terraform может решить:\nА где мой ресурс? Я его больше не отслеживаю.",
-        "navTitle": "State commands"
-      },
-      {
-        "question": "Remote State",
-        "answer": "В командной работе state обычно хранится удалённо, а не в локальном `terraform.tfstate` на рабочей машине.\nА используется:\nremote backend\nЗачем:\n• общий state;\n• locking;\n• совместная работа;\n• сохранность;\n• централизованное хранение.",
-        "navTitle": "Remote State"
-      }
+    id: "section-2", name: "Deployment", cards: [
+        { question: "Что такое Deployment?", answer: "Deployment — объект Kubernetes, который управляет ReplicaSet и обеспечивает нужное количество реплик Pod. Также поддерживает обновление и откат версий приложения.", navTitle: "Что такое Deployment?" },
+        { question: "Для чего нужен Deployment?", answer: "Для управления stateless-приложениями, например Nginx, API-сервисами и frontend-приложениями.", navTitle: "Для чего нужен Deployment?" },
+        { question: "Что такое Replicas?", answer: "Количество экземпляров Pod, которые Kubernetes должен поддерживать.", navTitle: "Что такое Replicas?" },
+        { question: "Что произойдёт, если указать replicas: 3?", answer: "Kubernetes создаст три Pod. Если один из них удалится или выйдет из строя, контроллер постарается создать новый.", navTitle: "Что произойдёт, если указать replicas: 3?" },
+        { question: "Что такое Rolling Update?", answer: "Постепенное обновление приложения без одновременного удаления всех старых Pod. Новые Pod запускаются постепенно, а старые удаляются.", navTitle: "Что такое Rolling Update?" },
+        { question: "Что такое Rollback?", answer: "Возврат Deployment к предыдущей версии приложения.\n\nКоманда:\nkubectl rollout undo deployment nginx", navTitle: "Что такое Rollback?" },
+        { question: "Как посмотреть историю обновлений Deployment?", answer: "kubectl rollout history deployment nginx", navTitle: "Как посмотреть историю обновлений Deployment?" },
+        { question: "Чем Deployment отличается от Pod?", answer: "Pod запускает контейнеры, а Deployment управляет жизненным циклом Pod через ReplicaSet.", navTitle: "Чем Deployment отличается от Pod?" },
+        { question: "Чем Deployment отличается от ReplicaSet?", answer: "Deployment управляет обновлениями, историей версий и ReplicaSet. ReplicaSet непосредственно поддерживает необходимое количество Pod.", navTitle: "Чем Deployment отличается от ReplicaSet?" }
+    ]
+  },
+  {
+    id: "section-3", name: "ReplicaSet", cards: [
+        { question: "Что такое ReplicaSet?", answer: "ReplicaSet — объект Kubernetes, который гарантирует поддержание определённого количества Pod согласно заданной конфигурации.", navTitle: "Что такое ReplicaSet?" },
+        { question: "Для чего нужен ReplicaSet?", answer: "Для обеспечения необходимого количества работающих Pod.", navTitle: "Для чего нужен ReplicaSet?" },
+        { question: "Может ли ReplicaSet создать новый Pod, если старый удалили?", answer: "Да. Он обнаруживает недостаточное количество Pod и создаёт новые.", navTitle: "Может ли ReplicaSet создать новый Pod, если старый удалили?" },
+        { question: "Используется ли ReplicaSet отдельно?", answer: "Может использоваться отдельно, но обычно им управляет Deployment.", navTitle: "Используется ли ReplicaSet отдельно?" },
+        { question: "В чём разница между ReplicaSet и ReplicationController?", answer: "ReplicaSet поддерживает более гибкие механизмы выбора Pod через Label Selector, включая matchExpressions. ReplicationController — более старый механизм.", navTitle: "В чём разница между ReplicaSet и ReplicationController?" }
+    ]
+  },
+  {
+    id: "section-4", name: "Service", cards: [
+        { question: "Что такое Service?", answer: "Service — объект Kubernetes, который предоставляет стабильный сетевой адрес для доступа к группе Pod. Он распределяет трафик между подходящими Pod.", navTitle: "Что такое Service?" },
+        { question: "Зачем нужен Service?", answer: "Pod могут пересоздаваться и получать новые IP-адреса. Service предоставляет постоянную точку доступа, поэтому приложениям не нужно постоянно узнавать новые IP Pod.", navTitle: "Зачем нужен Service?" },
+        { question: "Какие типы Service существуют?", answer: "1. ClusterIP — доступ к Service внутри кластера.\n2. NodePort — открывает порт на каждом Node.\n3. LoadBalancer — предоставляет внешний балансировщик нагрузки, если инфраструктура это поддерживает.\n4. ExternalName — создаёт DNS-алиас для внешнего доменного имени.", navTitle: "Какие типы Service существуют?" },
+        { question: "Что такое ClusterIP?", answer: "Тип Service по умолчанию. Предоставляет внутренний IP-адрес, доступный изнутри кластера.", navTitle: "Что такое ClusterIP?" },
+        { question: "Что такое NodePort?", answer: "Service, который открывает определённый порт на IP-адресах узлов кластера. Через него можно обращаться к приложению извне, если сеть и firewall это позволяют.", navTitle: "Что такое NodePort?" },
+        { question: "Что такое LoadBalancer?", answer: "Тип Service, который запрашивает внешний балансировщик нагрузки у поддерживаемого облачного или другого интегрированного провайдера.", navTitle: "Что такое LoadBalancer?" },
+        { question: "Что такое ExternalName?", answer: "Service, который возвращает DNS CNAME для указанного внешнего домена. Он не создаёт обычный сетевой прокси к Pod.", navTitle: "Что такое ExternalName?" },
+        { question: "Как Service понимает, к каким Pod направлять трафик?", answer: "Через Labels и Selectors. Service выбирает Pod, у которых Labels соответствуют его Selector.", navTitle: "Как Service понимает, к каким Pod направлять трафик?" },
+        { question: "Что такое TargetPort?", answer: "Порт контейнера, на который Service направляет трафик.", navTitle: "Что такое TargetPort?" },
+        { question: "Чем отличается Port от TargetPort?", answer: "Port — порт самого Service.\nTargetPort — порт приложения внутри Pod.\nNodePort — порт на узлах Kubernetes, если используется соответствующий тип Service.", navTitle: "Чем отличается Port от TargetPort?" },
+        { question: "Что произойдёт, если Selector Service не соответствует Labels Pod?", answer: "Service не найдёт подходящие Pod, и у него не будет соответствующих Endpoint для маршрутизации трафика.", navTitle: "Что произойдёт, если Selector Service не соответствует Labels Pod?" },
+        { question: "Чем Service отличается от Ingress?", answer: "Service обеспечивает сетевую доступность Pod, а Ingress описывает правила маршрутизации HTTP/HTTPS-трафика к Service.", navTitle: "Чем Service отличается от Ingress?" }
+    ]
+  },
+  {
+    id: "section-5", name: "Ingress", cards: [
+        { question: "Что такое Ingress?", answer: "Ingress — API-объект Kubernetes, который описывает правила маршрутизации HTTP/HTTPS-трафика к внутренним Service.", navTitle: "Что такое Ingress?" },
+        { question: "Зачем нужен Ingress?", answer: "Чтобы предоставлять доступ к нескольким приложениям через один внешний IP и маршрутизировать запросы по доменам или URL-путям.", navTitle: "Зачем нужен Ingress?" },
+        { question: "Что такое Ingress Controller?", answer: "Это компонент, который отслеживает Ingress-объекты и реализует описанные в них правила. Например, NGINX Ingress Controller.", navTitle: "Что такое Ingress Controller?" },
+        { question: "Чем Ingress отличается от Ingress Controller?", answer: "Ingress — конфигурация правил маршрутизации. Ingress Controller — работающий компонент, который применяет эти правила.", navTitle: "Чем Ingress отличается от Ingress Controller?" },
+        { question: "Может ли Ingress работать без Ingress Controller?", answer: "Сам объект можно создать, но без контроллера правила маршрутизации не будут реализованы.", navTitle: "Может ли Ingress работать без Ingress Controller?" },
+        { question: "Как работает Ingress?", answer: "1. Пользователь обращается к домену.\n2. DNS направляет запрос на внешний IP.\n3. Запрос попадает в Ingress Controller.\n4. Контроллер проверяет правила Ingress.\n5. Направляет запрос в соответствующий Service.\n6. Service направляет трафик в Pod.", navTitle: "Как работает Ingress?" }
+    ]
+  },
+  {
+    id: "section-6", name: "ConfigMap", cards: [
+        { question: "Что такое ConfigMap?", answer: "ConfigMap — объект Kubernetes для хранения несекретных конфигурационных данных в формате ключ-значение.", navTitle: "Что такое ConfigMap?" },
+        { question: "Для чего нужен ConfigMap?", answer: "Чтобы отделить конфигурацию приложения от Docker-образа. Например, хранить настройки приложения, URL сервисов и параметры окружения.", navTitle: "Для чего нужен ConfigMap?" },
+        { question: "Как передать ConfigMap в Pod?", answer: "Через переменные окружения или подключение ConfigMap как Volume.", navTitle: "Как передать ConfigMap в Pod?" },
+        { question: "Обновится ли ConfigMap внутри работающего Pod?", answer: "При подключении как Volume обновление обычно становится доступным с задержкой. При использовании переменных окружения уже запущенный процесс автоматически не получит новые значения.", navTitle: "Обновится ли ConfigMap внутри работающего Pod?" },
+        { question: "Можно ли хранить пароли в ConfigMap?", answer: "Нет. Для чувствительных данных предназначен Secret.", navTitle: "Можно ли хранить пароли в ConfigMap?" }
+    ]
+  },
+  {
+    id: "section-7", name: "Secret", cards: [
+        { question: "Что такое Secret?", answer: "Secret — объект Kubernetes для хранения чувствительных данных, например паролей, токенов и сертификатов.", navTitle: "Что такое Secret?" },
+        { question: "Чем Secret отличается от ConfigMap?", answer: "ConfigMap хранит обычную конфигурацию, Secret предназначен для чувствительных данных.", navTitle: "Чем Secret отличается от ConfigMap?" },
+        { question: "Зашифрован ли Secret по умолчанию?", answer: "Нет. Данные Secret по умолчанию кодируются в Base64, но это не шифрование. Для защиты необходимо настроить encryption at rest, RBAC и другие механизмы безопасности.", navTitle: "Зашифрован ли Secret по умолчанию?" },
+        { question: "Как передать Secret в Pod?", answer: "Через переменные окружения или подключение в виде Volume.", navTitle: "Как передать Secret в Pod?" },
+        { question: "Кто может получить доступ к Secret?", answer: "Пользователи и сервисные аккаунты, которым разрешён доступ соответствующими RBAC-правилами.", navTitle: "Кто может получить доступ к Secret?" }
+    ]
+  },
+  {
+    id: "section-8", name: "StatefulSet", cards: [
+        { question: "Что такое StatefulSet?", answer: "StatefulSet — объект Kubernetes для управления stateful-приложениями, которым необходимы стабильные идентификаторы Pod и постоянное хранилище.", navTitle: "Что такое StatefulSet?" },
+        { question: "Для чего нужен StatefulSet?", answer: "Для запуска баз данных, Kafka, Elasticsearch и других приложений, которым важна идентичность экземпляров и сохранение данных.", navTitle: "Для чего нужен StatefulSet?" },
+        { question: "Чем StatefulSet отличается от Deployment?", answer: "Deployment обычно используется для stateless-приложений, где Pod взаимозаменяемы. StatefulSet обеспечивает стабильные имена Pod, упорядоченное управление и привязку постоянных хранилищ.", navTitle: "Чем StatefulSet отличается от Deployment?" },
+        { question: "Что такое стабильное имя Pod в StatefulSet?", answer: "Каждый Pod получает постоянный порядковый идентификатор, например:\npostgres-0\npostgres-1\npostgres-2", navTitle: "Что такое стабильное имя Pod в StatefulSet?" },
+        { question: "Что произойдёт, если Pod StatefulSet удалить?", answer: "StatefulSet создаст новый Pod с тем же порядковым именем и соответствующим PVC, если он настроен и доступен.", navTitle: "Что произойдёт, если Pod StatefulSet удалить?" }
+    ]
+  },
+  {
+    id: "section-9", name: "DaemonSet", cards: [
+        { question: "Что такое DaemonSet?", answer: "DaemonSet гарантирует запуск определённого Pod на каждом подходящем Node кластера.", navTitle: "Что такое DaemonSet?" },
+        { question: "Для чего используется DaemonSet?", answer: "Для запуска системных и инфраструктурных агентов: Fluent Bit, Prometheus Node Exporter, Datadog Agent.", navTitle: "Для чего используется DaemonSet?" },
+        { question: "Чем DaemonSet отличается от Deployment?", answer: "Deployment управляет заданным количеством реплик, а DaemonSet обеспечивает запуск Pod на каждом подходящем узле.", navTitle: "Чем DaemonSet отличается от Deployment?" },
+        { question: "Если добавить новый Node в кластер, что произойдёт?", answer: "DaemonSet автоматически создаст на нём Pod, если Node подходит под условия размещения.", navTitle: "Если добавить новый Node в кластер, что произойдёт?" },
+        { question: "Можно ли ограничить запуск DaemonSet определёнными Node?", answer: "Да, через Node Selector, Node Affinity и другие механизмы планирования.", navTitle: "Можно ли ограничить запуск DaemonSet определёнными Node?" }
+    ]
+  },
+  {
+    id: "section-10", name: "Job", cards: [
+        { question: "Что такое Job?", answer: "Job — объект Kubernetes, который запускает Pod для выполнения задачи до успешного завершения.", navTitle: "Что такое Job?" },
+        { question: "Для чего используется Job?", answer: "Для миграции базы данных, резервного копирования, обработки данных и других задач, которые должны завершиться.", navTitle: "Для чего используется Job?" },
+        { question: "Чем Job отличается от Deployment?", answer: "Deployment поддерживает постоянно работающие приложения, а Job выполняет задачу до завершения.", navTitle: "Чем Job отличается от Deployment?" },
+        { question: "Что произойдёт, если Pod Job завершится с ошибкой?", answer: "Job может создать новый Pod для повторной попытки, в зависимости от настроек политики перезапуска и ограничений повторных запусков.", navTitle: "Что произойдёт, если Pod Job завершится с ошибкой?" }
+    ]
+  },
+  {
+    id: "section-11", name: "CronJob", cards: [
+        { question: "Что такое CronJob?", answer: "CronJob запускает Job по расписанию, используя cron-формат.", navTitle: "Что такое CronJob?" },
+        { question: "Для чего нужен CronJob?", answer: "Для автоматического выполнения периодических задач: бэкапов, очистки логов, отчётов и других операций.", navTitle: "Для чего нужен CronJob?" },
+        { question: "Чем CronJob отличается от Job?", answer: "Job выполняет задачу, а CronJob создаёт Job по расписанию.", navTitle: "Чем CronJob отличается от Job?" }
+    ]
+  },
+  {
+    id: "section-12", name: "Namespace", cards: [
+        { question: "Что такое Namespace?", answer: "Namespace — объект Kubernetes для логического разделения ресурсов внутри одного кластера.", navTitle: "Что такое Namespace?" },
+        { question: "Для чего используется Namespace?", answer: "Для разделения окружений, команд и приложений. Например, dev, staging и production.", navTitle: "Для чего используется Namespace?" },
+        { question: "Изолирует ли Namespace сетевой трафик?", answer: "Нет, сам по себе Namespace не обеспечивает сетевую изоляцию. Для этого используются NetworkPolicy и сетевой плагин, который их поддерживает.", navTitle: "Изолирует ли Namespace сетевой трафик?" },
+        { question: "Как посмотреть все Namespace?", answer: "kubectl get namespaces", navTitle: "Как посмотреть все Namespace?" },
+        { question: "Как создать Namespace?", answer: "kubectl create namespace production", navTitle: "Как создать Namespace?" },
+        { question: "Как запустить Pod в определённом Namespace?", answer: "kubectl run nginx --image=nginx -n production", navTitle: "Как запустить Pod в определённом Namespace?" }
+    ]
+  },
+  {
+    id: "section-13", name: "PersistentVolume (PV)", cards: [
+        { question: "Что такое PersistentVolume?", answer: "PersistentVolume — объект Kubernetes, представляющий выделенное хранилище, доступное кластеру.", navTitle: "Что такое PersistentVolume?" },
+        { question: "Для чего нужен PV?", answer: "Для хранения данных, которые должны сохраняться независимо от жизненного цикла Pod.", navTitle: "Для чего нужен PV?" },
+        { question: "Кто создаёт PV?", answer: "Администратор может создать его вручную либо PV может автоматически создаваться через StorageClass и динамическое выделение хранилища.", navTitle: "Кто создаёт PV?" }
+    ]
+  },
+  {
+    id: "section-14", name: "PersistentVolumeClaim (PVC)", cards: [
+        { question: "Что такое PVC?", answer: "PersistentVolumeClaim — запрос на выделение хранилища с определёнными характеристиками, например размером и режимом доступа.", navTitle: "Что такое PVC?" },
+        { question: "Чем PV отличается от PVC?", answer: "PV представляет само хранилище, PVC представляет запрос приложения на использование этого хранилища.", navTitle: "Чем PV отличается от PVC?" },
+        { question: "Что произойдёт, если удалить Pod с подключённым PVC?", answer: "Данные обычно сохраняются в хранилище и могут быть подключены к новому Pod. Но фактическое поведение зависит от StorageClass, PV и политики удаления.", navTitle: "Что произойдёт, если удалить Pod с подключённым PVC?" },
+        { question: "Что такое StorageClass?", answer: "StorageClass определяет класс хранилища и параметры его динамического выделения.", navTitle: "Что такое StorageClass?" }
+    ]
+  },
+  {
+    id: "section-15", name: "Node", cards: [
+        { question: "Что такое Node?", answer: "Node — физический или виртуальный сервер, на котором запускаются Pod Kubernetes.", navTitle: "Что такое Node?" },
+        { question: "Какие основные компоненты работают на Node?", answer: "Kubelet — управляет состоянием Pod на узле.\nContainer Runtime — запускает контейнеры, например containerd.\nKube-proxy — реализует сетевые правила Service в традиционных конфигурациях кластера.", navTitle: "Какие основные компоненты работают на Node?" },
+        { question: "Чем Control Plane отличается от Worker Node?", answer: "Control Plane управляет кластером, а Worker Node выполняет рабочие нагрузки.", navTitle: "Чем Control Plane отличается от Worker Node?" }
+    ]
+  },
+  {
+    id: "section-16", name: "ServiceAccount", cards: [
+        { question: "Что такое ServiceAccount?", answer: "ServiceAccount — объект, предоставляющий идентичность процессам и приложениям внутри Kubernetes.", navTitle: "Что такое ServiceAccount?" },
+        { question: "Для чего нужен ServiceAccount?", answer: "Например, чтобы Pod мог обращаться к Kubernetes API с определёнными разрешениями.", navTitle: "Для чего нужен ServiceAccount?" },
+        { question: "Чем ServiceAccount отличается от User Account?", answer: "ServiceAccount предназначен для приложений и процессов, User Account представляет пользователя-человека. В Kubernetes нет встроенного объекта User, аналогичного ServiceAccount.", navTitle: "Чем ServiceAccount отличается от User Account?" }
+    ]
+  },
+  {
+    id: "section-17", name: "RBAC", cards: [
+        { question: "Что такое RBAC?", answer: "Role-Based Access Control — механизм управления доступом к ресурсам Kubernetes на основании ролей и разрешений.", navTitle: "Что такое RBAC?" },
+        { question: "Какие основные объекты RBAC существуют?", answer: "Role — разрешения в конкретном Namespace.\nClusterRole — разрешения на уровне всего кластера или набор разрешений, которые можно использовать в Namespace.\nRoleBinding — привязывает Role или ClusterRole к субъекту в Namespace.\nClusterRoleBinding — привязывает ClusterRole на уровне кластера.", navTitle: "Какие основные объекты RBAC существуют?" },
+        { question: "Чем Role отличается от ClusterRole?", answer: "Role ограничена определённым Namespace, ClusterRole может предоставлять доступ к кластерным ресурсам и использоваться для разрешений в нескольких Namespace.", navTitle: "Чем Role отличается от ClusterRole?" }
+    ]
+  },
+  {
+    id: "section-18", name: "Дополнительные объекты и механизмы", cards: [
+        { question: "Что такое HPA?", answer: "HPA (HorizontalPodAutoscaler) автоматически изменяет количество реплик приложения на основе метрик, например загрузки CPU или памяти.", navTitle: "Что такое HPA?" },
+        { question: "Что такое VPA?", answer: "VPA (VerticalPodAutoscaler) рекомендует или автоматически изменяет значения CPU и RAM requests и limits контейнеров.", navTitle: "Что такое VPA?" },
+        { question: "Что такое NetworkPolicy?", answer: "NetworkPolicy — объект Kubernetes, который ограничивает сетевой трафик между Pod и внешними адресами. Для применения NetworkPolicy сетевой плагин кластера должен поддерживать этот механизм.", navTitle: "Что такое NetworkPolicy?" }
     ]
   }
 ];
@@ -322,7 +249,7 @@ function shuffleArray(array) {
 }
 
 export default function App() {
-  const [activeSectionId, setActiveSectionId] = useState("kubernetes");
+  const [activeSectionId, setActiveSectionId] = useState("section-1");
   const [flashIndex, setFlashIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [randomMode, setRandomMode] = useState(false);
@@ -333,7 +260,7 @@ export default function App() {
 
   const startRandomSession = () => {
     const allCards = sections
-      .filter(section => section.id === "kubernetes" || section.id === "terraform")
+      
       .flatMap(section =>
         section.cards.map((card, index) => ({
           ...card,
