@@ -3,23 +3,9 @@ import "./App.css";
 
 const sections = [
   {
-    id: "section-1", name: "Pod", cards: [
-        { question: "Что такое Pod?", answer: "Pod — это место, в котором Kubernetes запускает контейнеры приложения. Обычно внутри один контейнер, но их может быть несколько.", navTitle: "Что такое Pod?" },
-        { question: "Может ли Pod содержать несколько контейнеров?", answer: "Да. Например, один контейнер запускает сайт, а второй рядом собирает его логи. Они работают в одном Pod и могут обращаться друг к другу через localhost.", navTitle: "Может ли Pod содержать несколько контейнеров?" },
-        { question: "У каждого Pod свой IP-адрес?", answer: "Да. Kubernetes выдаёт каждому Pod свой внутренний IP-адрес. По нему другие приложения внутри кластера могут обращаться к этому Pod.", navTitle: "У каждого Pod свой IP-адрес?" },
-        { question: "Что происходит, если Pod падает?", answer: "Если Pod создан вручную, Kubernetes сам не обязан создавать ему замену. Если Pod принадлежит Deployment или другому контроллеру, контроллер создаст новый Pod.", navTitle: "Что происходит, если Pod падает?" },
-        { question: "Можно ли подключиться к Pod напрямую?", answer: "Да. Можно обратиться к IP Pod изнутри кластера или временно пробросить порт командой kubectl port-forward. Но после пересоздания Pod его IP может измениться.", navTitle: "Можно ли подключиться к Pod напрямую?" },
-        { question: "Чем отличается Pod от Container?", answer: "Container — это сам запущенный процесс приложения в изолированной среде. Pod — оболочка Kubernetes, в которой запускается один или несколько контейнеров.", navTitle: "Чем отличается Pod от Container?" },
-        { question: "Что такое Init Container?", answer: "Init Container — контейнер, который запускается первым. Основные контейнеры стартуют только после того, как все Init Containers успешно завершились. Например, он может подготовить файлы или дождаться нужной проверки.", navTitle: "Что такое Init Container?" },
-        { question: "Что такое Sidecar Container?", answer: "Sidecar — дополнительный контейнер в том же Pod, который помогает основному приложению. Например, приложение обрабатывает запросы, а sidecar отправляет его логи в систему сбора логов.", navTitle: "Что такое Sidecar Container?" }
-    ]
-  },
-  {
     id: "section-2", name: "Deployment", cards: [
-        { question: "Что такое Deployment?", answer: "Deployment — объект, который следит за количеством Pod приложения и управляет их обновлением. Если Pod удалится, Deployment через ReplicaSet обеспечит создание замены.", navTitle: "Что такое Deployment?" },
-        { question: "Для чего нужен Deployment?", answer: "Deployment нужен, чтобы запускать и обновлять обычные приложения: сайты, API и другие сервисы, которым не требуется отдельная постоянная идентичность каждого Pod.", navTitle: "Для чего нужен Deployment?" },
+        { question: "Что такое Deployment?", answer: "Deployment — объект, который следит за количеством Pod приложения и управляет их обновлением. Если Pod удалится, Deployment через ReplicaSet обеспечит создание замены. Deployment нужен, чтобы запускать и обновлять обычные приложения: сайты, API и другие сервисы, которым не требуется отдельная постоянная идентичность каждого Pod.", navTitle: "Что такое Deployment?" },
         { question: "Что такое Replicas?", answer: "Replicas — это сколько одинаковых Pod должно работать одновременно. Например, replicas: 3 означает, что Kubernetes должен поддерживать три Pod.", navTitle: "Что такое Replicas?" },
-        { question: "Что произойдёт, если указать replicas: 3?", answer: "Deployment попросит Kubernetes запустить три Pod с указанными настройками. Если один Pod исчезнет, система создаст новый, чтобы снова было три.", navTitle: "Что произойдёт, если указать replicas: 3?" },
         { question: "Что такое Rolling Update?", answer: "Rolling Update — это обновление приложения частями. Kubernetes запускает новые Pod с новой версией и постепенно убирает Pod со старой версией.", navTitle: "Что такое Rolling Update?" },
         { question: "Что такое Rollback?", answer: "Rollback — это возврат Deployment к предыдущей версии приложения, если после обновления возникли проблемы.", navTitle: "Что такое Rollback?" },
         { question: "Как посмотреть историю обновлений Deployment?", answer: "Команда: kubectl rollout history deployment nginx", navTitle: "Как посмотреть историю обновлений Deployment?" },
@@ -30,8 +16,6 @@ const sections = [
   {
     id: "section-3", name: "ReplicaSet", cards: [
         { question: "Что такое ReplicaSet?", answer: "ReplicaSet следит, чтобы работало заданное количество Pod. Если Pod удалили, ReplicaSet создаёт другой.", navTitle: "Что такое ReplicaSet?" },
-        { question: "Для чего нужен ReplicaSet?", answer: "Он нужен, чтобы приложение не осталось без нужного количества копий. Например, если должно работать три Pod, ReplicaSet старается поддерживать именно три.", navTitle: "Для чего нужен ReplicaSet?" },
-        { question: "Может ли ReplicaSet создать новый Pod, если старый удалили?", answer: "Да. ReplicaSet заметит, что Pod стало меньше заданного количества, и создаст новый Pod.", navTitle: "Может ли ReplicaSet создать новый Pod, если старый удалили?" },
         { question: "Используется ли ReplicaSet отдельно?", answer: "Технически можно, но обычно ReplicaSet создаёт и обслуживает Deployment. Вручную им управляют редко.", navTitle: "Используется ли ReplicaSet отдельно?" },
         { question: "В чём разница между ReplicaSet и ReplicationController?", answer: "Оба объекта следят за количеством Pod. ReplicaSet новее и умеет выбирать Pod по более гибким правилам меток. ReplicationController — старый вариант.", navTitle: "В чём разница между ReplicaSet и ReplicationController?" }
     ]
