@@ -22,8 +22,7 @@ const sections = [
   },
   {
     id: "section-4", name: "Service", cards: [
-        { question: "Что такое Service?", answer: "Service — это постоянный сетевой адрес, через который другие приложения обращаются к группе Pod. Он направляет запросы на подходящие Pod.", navTitle: "Что такое Service?" },
-        { question: "Зачем нужен Service?", answer: "Pod могут удаляться и создаваться заново, поэтому их IP меняется. Service даёт приложению один постоянный адрес, который не нужно менять после пересоздания Pod.", navTitle: "Зачем нужен Service?" },
+        { question: "Что такое Service?", answer: "Service — это постоянный сетевой адрес, через который другие приложения обращаются к группе Pod. Он направляет запросы на подходящие Pod. Pod могут удаляться и создаваться заново, поэтому их IP меняется. Service даёт приложению один постоянный адрес, который не нужно менять после пересоздания Pod.", navTitle: "Что такое Service?" },
         { question: "Какие типы Service существуют?", answer: "Есть четыре основных типа:\n1. ClusterIP — доступ только внутри кластера.\n2. NodePort — доступ через порт на узлах кластера.\n3. LoadBalancer — внешний балансировщик, если его поддерживает инфраструктура.\n4. ExternalName — DNS-имя, которое указывает на внешний домен.", navTitle: "Какие типы Service существуют?" },
         { question: "Что такое ClusterIP?", answer: "ClusterIP — стандартный тип Service. Он даёт внутренний IP, по которому приложения внутри Kubernetes могут обращаться к сервису.", navTitle: "Что такое ClusterIP?" },
         { question: "Что такое NodePort?", answer: "NodePort открывает один и тот же порт на узлах кластера. Через IP узла и этот порт можно попасть к приложению, если сеть и правила доступа это разрешают.", navTitle: "Что такое NodePort?" },
@@ -38,8 +37,7 @@ const sections = [
   },
   {
     id: "section-5", name: "Ingress", cards: [
-        { question: "Что такое Ingress?", answer: "Ingress — объект с правилами, куда направлять входящие HTTP- и HTTPS-запросы. Например, запросы на site.com направлять в Service сайта, а на site.com/api — в Service API.", navTitle: "Что такое Ingress?" },
-        { question: "Зачем нужен Ingress?", answer: "Ingress нужен, чтобы направлять внешний веб-трафик к разным приложениям через общую точку входа, используя домены и пути URL.", navTitle: "Зачем нужен Ingress?" },
+        { question: "Что такое Ingress?", answer: "Ingress — объект с правилами, куда направлять входящие HTTP- и HTTPS-запросы. Например, запросы на site.com направлять в Service сайта, а на site.com/api — в Service API. Ingress нужен, чтобы направлять внешний веб-трафик к разным приложениям через общую точку входа, используя домены и пути URL.", navTitle: "Что такое Ingress?" },
         { question: "Что такое Ingress Controller?", answer: "Ingress Controller — это запущенная программа, которая читает правила Ingress и действительно направляет по ним запросы. Пример — NGINX Ingress Controller.", navTitle: "Что такое Ingress Controller?" },
         { question: "Чем Ingress отличается от Ingress Controller?", answer: "Ingress хранит правила: куда направлять запросы. Ingress Controller читает эти правила и выполняет маршрутизацию.", navTitle: "Чем Ingress отличается от Ingress Controller?" },
         { question: "Может ли Ingress работать без Ingress Controller?", answer: "Сам объект создать можно, но работать маршрутизация не будет. Нужен Ingress Controller, который прочитает правила и начнёт их выполнять.", navTitle: "Может ли Ingress работать без Ingress Controller?" },
